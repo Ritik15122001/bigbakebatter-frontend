@@ -52,7 +52,7 @@ export default function Header() {
               </span>
               <span>
                 <span className="brand-name">
-                  BIG<span>BAKE</span>BATTER
+                  Big<span>Bake</span>Batter
                 </span>
                 <span className="brand-tag-row row gap-1 center" style={{ marginTop: 1 }}>
                   <span className="brand-tag" style={{ marginTop: 0 }}>Homemade Cake</span>

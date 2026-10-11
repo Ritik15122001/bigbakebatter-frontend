@@ -20,7 +20,7 @@ function FilterGroups({ filters, toggleFilter, categories, flavours, products })
       <div className="fgroup">
         <h4>Category</h4>
         <div className="fopts">
-          {categories.map((c) => (
+          {categories.filter((c) => c.active).map((c) => (
             <label className="check" key={c.name}>
               <input type="checkbox" checked={filters.cats.includes(c.name)} onChange={() => toggleFilter('cats', c.name)} />
               <span className="row between grow">

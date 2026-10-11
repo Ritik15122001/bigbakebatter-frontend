@@ -6,6 +6,7 @@ export const ENDPOINTS = {
   occasions: '/occasions',
   addons: '/addons',
   banners: '/banners/live',
+  announcements: '/announcements',
   blog: '/blog/published',
   faqs: '/faqs',
   reviews: '/reviews',

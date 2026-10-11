@@ -61,7 +61,7 @@ export default function Footer() {
           </div>
           <div>
             <h4>Shop</h4>
-            {categories.slice(0, 5).map((c) => (
+            {categories.filter((c) => c.active).slice(0, 5).map((c) => (
               <Link key={c.name} to={`/shop?category=${encodeURIComponent(c.name)}`}>
                 {c.name}
               </Link>

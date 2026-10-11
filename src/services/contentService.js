@@ -31,6 +31,11 @@ export async function getHomeBanners() {
   return withIds(await api.get(ENDPOINTS.banners));
 }
 
+export async function getAnnouncements() {
+  const list = withIds(await api.get(ENDPOINTS.announcements));
+  return list.filter((a) => a.active).sort((a, b) => a.order - b.order);
+}
+
 export async function getSettings() {
   return api.get(ENDPOINTS.settings);
 }
