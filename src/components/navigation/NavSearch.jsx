@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../common/Icon';
 import Pic from '../common/Pic';
-import { weightsFor } from '../../data/products';
+import { weightsForProduct } from '../../data/products';
 import { useProductStore } from '../../store/productStore';
 import { money } from '../../utils/format';
 
@@ -15,7 +15,7 @@ export default function NavSearch() {
 
   const hits = query.trim()
     ? products
-        .filter((p) => `${p.name} ${p.flavour} ${p.cat}`.toLowerCase().includes(query.trim().toLowerCase()))
+        .filter((p) => `${p.name} ${p.flavour || ''} ${p.cat}`.toLowerCase().includes(query.trim().toLowerCase()))
         .slice(0, 5)
     : [];
 
@@ -51,12 +51,12 @@ export default function NavSearch() {
               {hits.map((p) => (
                 <a key={p.id} href={`/product/${p.id}`} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.preventDefault(); goToProduct(p.id); }}>
                   <span className="th">
-                    <Pic src={p.img[0]} alt={p.name} ph={p.ph} />
+                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} />
                   </span>
                   <span className="stack grow">
                     <b style={{ fontSize: 'var(--fs-sm)' }}>{p.name}</b>
                     <span className="tiny muted">
-                      {p.cat} · from {money(weightsFor(p.base)[0].amount)}
+                      {p.cat} · from {money(weightsForProduct(p)[0].amount)}
                     </span>
                   </span>
                 </a>

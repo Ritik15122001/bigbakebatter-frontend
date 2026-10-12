@@ -18,7 +18,11 @@ export const useProductStore = create((set, get) => ({
   filters: { ...EMPTY_FILTERS },
   sort: 'pop',
 
+  // `products` is what the storefront lists (Shop, home sections, search):
+  // products whose category the admin switched off are left out. `allProducts`
+  // still has them, so a direct product link keeps working.
   products: [],
+  allProducts: [],
   categories: [],
   flavours: [],
   occasions: [],
@@ -28,13 +32,20 @@ export const useProductStore = create((set, get) => ({
 
   fetchCatalog: async () => {
     if (get().catalogLoaded) return;
+    set({ catalogError: null });
     try {
       const [products, categories, flavours, occasions, addons] = await Promise.all([
         getProducts(), getCategories(), getFlavours(), getOccasions(), getAddons(),
       ]);
-      set({ products, categories, flavours, occasions, addons, catalogLoaded: true, catalogError: null });
+      const inactive = new Set(categories.filter((c) => c.active === false).map((c) => c.name));
+      set({
+        allProducts: products,
+        products: products.filter((p) => !inactive.has(p.cat)),
+        categories, flavours, occasions, addons,
+        catalogLoaded: true, catalogError: null,
+      });
     } catch (err) {
-      set({ catalogError: err.message });
+      set({ catalogError: err.message || 'Could not load the menu' });
     }
   },
 
@@ -51,7 +62,7 @@ export const useProductStore = create((set, get) => ({
     set((state) => ({
       filters: group === 'q' ? { ...state.filters, q: '' } : { ...state.filters, [group]: state.filters[group].filter((v) => v !== value) },
     })),
-  clearFilters: () => set((state) => ({ filters: { ...EMPTY_FILTERS } })),
+  clearFilters: () => set({ filters: { ...EMPTY_FILTERS } }),
   setSort: (sort) => set({ sort }),
 }));
 
@@ -59,10 +70,10 @@ export function filterProducts(products, filters, sort) {
   let list = products.filter((p) => {
     if (filters.q) {
       const q = filters.q.toLowerCase();
-      if (!`${p.name} ${p.flavour} ${p.cat} ${p.desc}`.toLowerCase().includes(q)) return false;
+      if (!`${p.name} ${p.flavour || ''} ${p.cat} ${p.desc || ''}`.toLowerCase().includes(q)) return false;
     }
     if (filters.cats.length && !filters.cats.includes(p.cat)) return false;
-    if (filters.flavs.length && !filters.flavs.some((fl) => p.flavour.toLowerCase().includes(fl.toLowerCase()))) return false;
+    if (filters.flavs.length && !filters.flavs.some((fl) => (p.flavour || '').toLowerCase().includes(fl.toLowerCase()))) return false;
     if (filters.price.length && !filters.price.some((k) => (PRICE_BANDS.find((b) => b.key === k) || { test: () => false }).test(p))) return false;
     if (filters.avail.includes('in') && p.stock === 'Out of stock') return false;
     if (filters.avail.includes('eggless') && !p.eggless) return false;

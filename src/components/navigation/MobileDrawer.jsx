@@ -6,18 +6,8 @@ import { useEscapeToClose } from '../../hooks/useEscapeToClose';
 import { useProductStore } from '../../store/productStore';
 import { useContentStore } from '../../store/contentStore';
 import { formatPhone, telHref } from '../../utils/format';
-
-const LINKS_BEFORE = [{ to: '/', label: 'Home', icon: 'home' }];
-const LINKS_AFTER = [
-  { to: '/custom', label: 'Custom Cakes', icon: 'sparkles' },
-  { to: '/corporate-cakes', label: 'Corporate Cakes', icon: 'pkg' },
-  { to: '/about', label: 'About', icon: 'info' },
-  { to: '/blog', label: 'Blog', icon: 'news' },
-  { to: '/account', label: 'Account', icon: 'user' },
-  { to: '/wishlist', label: 'Wishlist', icon: 'heart' },
-  { to: '/faq', label: 'FAQ', icon: 'msg' },
-  { to: '/contact', label: 'Contact', icon: 'phone' },
-];
+import SmartLink from '../common/SmartLink';
+import { useSection } from '../../hooks/useSection';
 
 export default function MobileDrawer() {
   const open = useUiStore((s) => s.mobileMenuOpen);
@@ -25,6 +15,7 @@ export default function MobileDrawer() {
   const categories = useProductStore((s) => s.categories);
   const phone = useContentStore((s) => s.settings?.phones?.[0]);
   const [shopOpen, setShopOpen] = useState(false);
+  const nav = useSection('layout.nav');
 
   useEscapeToClose(open, closeMobileMenu);
 
@@ -50,20 +41,20 @@ export default function MobileDrawer() {
         </div>
         <div className="drawer-body">
           <nav className="mnav">
-            {LINKS_BEFORE.map((l) => (
-              <Link key={l.to} to={l.to} onClick={closeMobileMenu}>
+            {nav.mobileBefore.map((l, i) => (
+              <SmartLink key={i} to={l.to} onClick={closeMobileMenu}>
                 <span className="row gap-3 center">
                   <Icon name={l.icon} className="icon icon-sm" />
                   {l.label}
                 </span>
                 <Icon name="aright" className="icon icon-sm" />
-              </Link>
+              </SmartLink>
             ))}
 
             <button type="button" className="mnav-trigger" onClick={() => setShopOpen((v) => !v)} aria-expanded={shopOpen}>
               <span className="row gap-3 center">
                 <Icon name="bag" className="icon icon-sm" />
-                Shop
+                {nav.shopLabel}
               </span>
               <Icon name="cdown" className={`icon icon-sm ${shopOpen ? 'on' : ''}`} />
             </button>
@@ -77,26 +68,26 @@ export default function MobileDrawer() {
                     </Link>
                   ))}
                 <Link to="/shop" onClick={closeMobileMenu} style={{ fontWeight: 700, color: 'var(--c-ink)' }}>
-                  View all cakes
+                  {nav.shopAllLabel}
                   <Icon name="aright" className="icon icon-sm" />
                 </Link>
               </div>
             )}
 
-            {LINKS_AFTER.map((l) => (
-              <Link key={l.to} to={l.to} onClick={closeMobileMenu}>
+            {nav.mobileAfter.map((l, i) => (
+              <SmartLink key={i} to={l.to} onClick={closeMobileMenu}>
                 <span className="row gap-3 center">
                   <Icon name={l.icon} className="icon icon-sm" />
                   {l.label}
                 </span>
                 <Icon name="aright" className="icon icon-sm" />
-              </Link>
+              </SmartLink>
             ))}
           </nav>
         </div>
         <div className="drawer-foot">
           <Link className="btn btn-primary btn-block" to="/shop" onClick={closeMobileMenu}>
-            Shop all cakes
+            {nav.mobileButton}
           </Link>
           {phone && (
             <a className="row gap-2 center" style={{ justifyContent: 'center' }} href={telHref(phone)}>

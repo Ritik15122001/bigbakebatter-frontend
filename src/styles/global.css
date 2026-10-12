@@ -239,6 +239,22 @@ strong, b { font-weight: 600; color: var(--c-ink); }
 .nav-search-pop a:hover { background: var(--c-bg-warm); }
 .nav-search-pop .th { width: 38px; height: 38px; border-radius: var(--r-sm); overflow: hidden; flex: none; background: var(--c-bg-warm); }
 @media (min-width: 1024px) { .nav-links { display: flex; } .nav-search { display: block; } }
+/* Laptop widths: the full menu needs ~1200px; below that it slid over the logo
+   and pushed the account button off-screen. Use the compact (burger + search
+   icon) header until it fits, and never let the logo shrink. */
+@media (min-width: 1024px) { .brand { flex: none; } }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nav-links, .nav-search { display: none; }
+  .nav .burger { display: inline-flex; } /* beats the later .burger hide at ≥1024px */
+  .nav-actions .only-mobile:first-child { display: inline-flex !important; } /* search icon only */
+}
+@media (min-width: 1200px) and (max-width: 1319px) {
+  .nav { gap: var(--s-3); }
+  .nav-links { margin-left: var(--s-3); }
+  .nav-links a { padding: 9px 10px; }
+  .nav-links a.active::after { left: 10px; right: 10px; }
+  .nav-search { flex: 1 1 200px; min-width: 160px; margin-right: var(--s-1); }
+}
 @media (max-width: 719px) {
   .brand-tag-row { justify-content: flex-end; }
   .brand-tag { font-size: 14px; }
@@ -1113,3 +1129,91 @@ table.tbl.tbl-mini { min-width: 0; }
 .shop-layout > *, .acct-layout > *, .pdp > *, .about-split > *, .admin > *,
 .faq-wrap > *, .band > *, .news > *, .form-grid > *, .auth-wrap > * { min-width: 0; }
 .a-panel, .a-table-wrap, .summary, .card { max-width: 100%; }
+
+/* ==========================================================================
+   MOBILE / TOUCH REFINEMENTS — every rule is scoped to small screens or touch
+   input so the desktop layout stays exactly as designed.
+   ========================================================================== */
+.oc-meta .oc-wide { grid-column: span 2; }
+.qty.qty-sm { height: 30px; }
+
+/* iOS Safari zooms into any focused field under 16px */
+@media (max-width: 719px) {
+  .input, .select, .textarea, .nav-search input, .shop-toolbar input, .comment-form input, .comment-form textarea { font-size: 16px; }
+}
+
+/* Corporate page: keep its hero visible on tablets/phones (login keeps hiding it) */
+@media (max-width: 939px) {
+  .auth-side.auth-side-mobile { display: block; min-height: 300px; }
+  .auth-side.auth-side-mobile .ov { position: relative; min-height: 300px; padding: var(--s-6) var(--s-5); }
+}
+
+/* order card: the address cell spans 2 columns, which overflows once only 1 fits */
+@media (max-width: 479px) {
+  .oc-meta .oc-wide { grid-column: 1 / -1; }
+}
+
+/* add-ons upsell: 2 columns on phones */
+@media (max-width: 559px) {
+  .addon-banner { padding: var(--s-5) var(--s-4); }
+  .addon-tabs { padding: var(--s-4) var(--s-4) 0; gap: 16px; }
+  .addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); padding: var(--s-4); }
+  .addon-card { padding: 10px; gap: 8px; }
+  .addon-card .row-price { flex-wrap: wrap; }
+  .addon-add-btn { padding: 7px 14px; }
+}
+
+@media (max-width: 999px) {
+  /* dynamic viewport so the modal never hides behind mobile browser chrome */
+  .modal { max-height: 90dvh; }
+  /* notch / home-indicator safe areas */
+  .pdp-sticky, .filters-mobile-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .drawer-foot { padding-bottom: max(var(--s-5), env(safe-area-inset-bottom)); }
+  .drawer.left .drawer-body { padding-bottom: max(var(--s-5), env(safe-area-inset-bottom)); }
+  .toasts { bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
+  /* keep toasts above the sticky Filters bar */
+  body:has(.filters-mobile-bar) .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 959px) {
+  /* keep toasts above the sticky Add to cart / Buy now bar */
+  body:has(.pdp-sticky) .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 719px) {
+  /* the cart drawer is a bottom sheet on phones: show toasts at the top instead of over its checkout button */
+  body:has(.drawer.right.open) .toasts { top: max(16px, env(safe-area-inset-top)); bottom: auto; }
+}
+
+/* comfortable tap targets (≥40px) on touch screens; visuals unchanged where possible */
+@media (hover: none) and (pointer: coarse) {
+  .x-btn { position: relative; }
+  .x-btn::before { content: ''; position: absolute; inset: -3px; }
+  .qty button { width: 40px; height: 40px; }
+  .qty.qty-sm { height: auto; }
+  .af button { position: relative; }
+  .af button::before { content: ''; position: absolute; inset: -11px; }
+  .check input { width: 22px; height: 22px; }
+  .check input:checked::after { left: 7px; top: 3px; }
+  .check.radio input:checked::after { left: 5.5px; top: 5.5px; }
+  .fopts { gap: 14px; }
+  .hero-dots button { height: 40px; padding: 18px 0; margin: -18px 0; background-clip: content-box; }
+  .hero-dots button.on::after { inset: 18px 0; border-radius: 4px; }
+  .cal-day { min-height: 40px; }
+}
+
+/* smallest phones */
+@media (max-width: 379px) {
+  .hero-copy { padding: 68px 16px 12px 16px; }
+  .hero-copy h1 { font-size: 1.5rem; }
+  .brand { gap: 8px; margin-right: 0; }
+  .nav-actions { gap: 0; }
+}
+
+/* tiny text: nothing under ~10–11px on phones */
+@media (max-width: 719px) {
+  .hero-promo .sm { font-size: 10px; }
+  .pcard-price small { font-size: 10px; }
+  .pcard-foot .badge, .pcard-badges .badge { font-size: 10px; }
+  .merch-thumbs .cap { font-size: 11px; }
+  .cal-dow { font-size: 11px; }
+  .pay-marks span { font-size: 11px; }
+}

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Modal from '../common/Modal';
 import Icon from '../common/Icon';
 import Pic from '../common/Pic';
-import { weightsFor } from '../../data/products';
+import { weightsForProduct } from '../../data/products';
 import { useProductStore } from '../../store/productStore';
 import { useUiStore } from '../../store/uiStore';
 import { money } from '../../utils/format';
@@ -17,7 +17,7 @@ export default function MobileSearchModal() {
 
   const hits = query.trim()
     ? products
-        .filter((p) => `${p.name} ${p.flavour} ${p.cat}`.toLowerCase().includes(query.trim().toLowerCase()))
+        .filter((p) => `${p.name} ${p.flavour || ''} ${p.cat}`.toLowerCase().includes(query.trim().toLowerCase()))
         .slice(0, 8)
     : [];
 
@@ -61,12 +61,12 @@ export default function MobileSearchModal() {
                   style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 8, borderRadius: 'var(--r-sm)' }}
                 >
                   <span className="th" style={{ width: 44, height: 44, borderRadius: 'var(--r-sm)', overflow: 'hidden', flex: 'none', background: 'var(--c-bg-warm)' }}>
-                    <Pic src={p.img[0]} alt={p.name} ph={p.ph} />
+                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} />
                   </span>
                   <span className="stack grow">
                     <b style={{ fontSize: 'var(--fs-sm)' }}>{p.name}</b>
                     <span className="tiny muted">
-                      {p.cat} · from {money(weightsFor(p.base)[0].amount)}
+                      {p.cat} · from {money(weightsForProduct(p)[0].amount)}
                     </span>
                   </span>
                 </a>

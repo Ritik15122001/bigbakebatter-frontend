@@ -1,19 +1,22 @@
 import { Link } from 'react-router-dom';
+import { useSection } from '../hooks/useSection';
 
-/**
- * Placeholder for every route besides Home in this build phase. Keeps
- * navigation, the header/footer links and product-card clicks from hitting a
- * dead route while the rest of the pages are built out.
- */
-export default function ComingSoon({ title = 'Coming soon' }) {
+/** Friendly "page not found" for unknown routes; copy is editable (`notFound.page`). */
+export default function ComingSoon({ title }) {
+  const c = useSection('notFound.page');
   return (
     <div className="container section">
       <div className="empty">
-        <h3 className="display-sm">{title}</h3>
-        <p>This page is on the build list — only the home page has been converted from the prototype so far.</p>
-        <Link className="btn btn-primary" to="/">
-          Back to home
-        </Link>
+        <h3 className="display-sm">{title || c.title}</h3>
+        <p>{c.text}</p>
+        <div className="row gap-3 wrap" style={{ justifyContent: 'center' }}>
+          <Link className="btn btn-primary" to="/">
+            {c.homeLabel}
+          </Link>
+          <Link className="btn btn-outline" to="/shop">
+            {c.shopLabel}
+          </Link>
+        </div>
       </div>
     </div>
   );

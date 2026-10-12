@@ -4,24 +4,12 @@ import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
 import { money } from '../../utils/format';
 import { useProductStore } from '../../store/productStore';
+import { statusTone, fmtDateTime } from './orderFormat';
 
 const FLOW = ['New', 'Baking', 'Out for delivery', 'Delivered'];
 
-export function statusTone(status) {
-  if (status === 'Delivered') return 'success';
-  if (status === 'Cancelled') return 'err';
-  if (status === 'Out for delivery') return 'gold';
-  return 'warn';
-}
-
-export function fmtDateTime(value) {
-  return new Date(value).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
-  });
-}
-
 export default function OrdersTab({ orders, loaded }) {
-  const products = useProductStore((s) => s.products);
+  const products = useProductStore((s) => s.allProducts);
 
   if (!loaded) {
     return (
@@ -106,7 +94,7 @@ export default function OrdersTab({ orders, loaded }) {
                 <dt>Paid via</dt>
                 <dd>{o.pay}</dd>
               </div>
-              <div style={{ gridColumn: 'span 2' }}>
+              <div className="oc-wide">
                 <dt>Delivery address</dt>
                 <dd>{o.addr}</dd>
               </div>

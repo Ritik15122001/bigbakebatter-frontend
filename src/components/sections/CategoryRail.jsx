@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import Icon from '../common/Icon';
 import Reveal from '../common/Reveal';
 import { useProductStore } from '../../store/productStore';
+import { useSection } from '../../hooks/useSection';
 
 export default function CategoryRail() {
   const categories = useProductStore((s) => s.categories);
   const products = useProductStore((s) => s.products);
+  const c = useSection('home.categories');
   const railRef = useRef(null);
   const active = categories.filter((c) => c.active);
 
@@ -20,8 +22,8 @@ export default function CategoryRail() {
       <div className="container">
         <Reveal className="section-head">
           <div className="st">
-            <span className="kicker kicker-script">Browse</span>
-            <h2 className="display-sm">Shop by category</h2>
+            {c.kicker && <span className="kicker kicker-script">{c.kicker}</span>}
+            <h2 className="display-sm">{c.title}</h2>
           </div>
           <div className="rail-btns">
             <button aria-label="Scroll left" onClick={() => scroll(-1)}>

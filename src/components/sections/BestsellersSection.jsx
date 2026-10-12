@@ -3,9 +3,11 @@ import Icon from '../common/Icon';
 import Reveal from '../common/Reveal';
 import ProductCard from '../product/ProductCard';
 import { useProductStore } from '../../store/productStore';
+import { useSection } from '../../hooks/useSection';
 
 export default function BestsellersSection() {
   const products = useProductStore((s) => s.products);
+  const c = useSection('home.bestsellers');
   const best = useMemo(() => [...products].sort((a, b) => b.sold - a.sold).slice(0, 6), [products]);
   const railRef = useRef(null);
 
@@ -19,9 +21,9 @@ export default function BestsellersSection() {
       <div className="container">
         <Reveal className="section-head">
           <div className="st">
-            <span className="kicker kicker-script">Loved most</span>
-            <h2 className="display-md">Bestsellers this month</h2>
-            <p className="lede">Ranked by what actually left the kitchen.</p>
+            {c.kicker && <span className="kicker kicker-script">{c.kicker}</span>}
+            <h2 className="display-md">{c.title}</h2>
+            {c.sub && <p className="lede">{c.sub}</p>}
           </div>
           <div className="rail-btns">
             <button aria-label="Scroll left" onClick={() => scroll(-1)}>

@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Festival themes. Every rule here is scoped to <html data-festival="...">,
+   which FestiveRoot only sets while the admin has a festival enabled — with
+   the theme off, none of this matches and the site renders exactly as before.
+   ========================================================================== */
+
+/* ---------- Diwali palette (warm saffron, maroon, gold) ---------- */
+[data-festival='diwali'][data-festival-palette] {
+  --c-accent: #e2570a;
+  --c-accent-soft: #fff1e0;
+  --c-accent-ink: #9a3412;
+  --festive-gold: #f4b740;
+}
+[data-festival='diwali'][data-festival-palette] .btn-primary:hover { --btn-bg: #c2410c; }
+[data-festival='diwali'][data-festival-palette] .announce {
+  background: linear-gradient(90deg, #4a0d0a, #7c1d0f 50%, #4a0d0a);
+  color: #ffe6b0;
+  box-shadow: inset 0 -1px 0 rgba(244, 183, 64, 0.45);
+}
+[data-festival='diwali'][data-festival-palette] .announce-side,
+[data-festival='diwali'][data-festival-palette] .announce-side a { color: #f8cf86; }
+[data-festival='diwali'][data-festival-palette] .site-footer {
+  background: linear-gradient(180deg, #1c0806, #0e0504);
+  box-shadow: inset 0 3px 0 var(--festive-gold);
+}
+[data-festival='diwali'][data-festival-palette] .hero-promo {
+  background: linear-gradient(135deg, #f4b740, #e2570a);
+  color: #fff;
+}
+
+/* ---------- Ambient lights & fireworks canvas ---------- */
+.festive-sky {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 58; /* above page content, below sticky header (60), drawers (80) and modals (90) */
+}
+
+/* ---------- Marigold toran under the header ---------- */
+[data-festival] .site-header { overflow: visible; }
+.festive-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 26px;
+  pointer-events: none;
+  z-index: 1;
+}
+.festive-garland-rope { position: absolute; left: 0; top: 0; width: 100%; height: 26px; }
+.marigold {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #8a3b00 0 1.5px, transparent 2px),
+    repeating-conic-gradient(from 0deg, #ff8c00 0 18deg, #f76b00 18deg 36deg);
+  box-shadow: 0 1px 2px rgba(122, 36, 16, 0.35);
+  animation: marigoldSway 3.6s ease-in-out infinite alternate;
+}
+.marigold.alt {
+  background:
+    radial-gradient(circle at 50% 50%, #9a5b00 0 1.5px, transparent 2px),
+    repeating-conic-gradient(from 0deg, #ffc300 0 18deg, #ffaa00 18deg 36deg);
+}
+.festive-bell {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: linear-gradient(#2f7d32, #2f7d32) center top / 1px 7px no-repeat;
+}
+.festive-bell::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 2px 2px;
+  background: linear-gradient(160deg, #ffe08a, #d4a017 60%, #9a6d00);
+  animation: bellSwing 2.8s ease-in-out infinite alternate;
+  transform-origin: 50% -6px;
+}
+@keyframes marigoldSway { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(1.5px) rotate(25deg); } }
+@keyframes bellSwing { from { transform: translateX(-50%) rotate(-8deg); } to { transform: translateX(-50%) rotate(8deg); } }
+@media (max-width: 719px) {
+  .marigold { width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px; }
+  .marigold:nth-of-type(even) { display: none; }
+}
+
+/* ---------- Homepage festival banner ---------- */
+.festive-banner-wrap { padding-top: clamp(28px, 3.4vw, 44px); }
+.festive-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border-radius: var(--r-lg, 14px);
+  color: #f6dfbd;
+  background:
+    radial-gradient(circle at 18% 120%, rgba(255, 159, 28, 0.35), transparent 55%),
+    radial-gradient(circle at 85% -20%, rgba(230, 57, 70, 0.28), transparent 50%),
+    radial-gradient(rgba(255, 209, 102, 0.14) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #2a0b06, #4a120a 55%, #2a0b06);
+  box-shadow: 0 24px 60px -34px rgba(74, 18, 10, 0.75), inset 0 0 0 1px rgba(244, 183, 64, 0.25);
+}
+@media (min-width: 860px) { .festive-banner { grid-template-columns: 1.25fr 0.75fr; min-height: 300px; } }
+.festive-banner-copy { position: relative; z-index: 1; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.festive-greeting { color: #ffcf5c; font-size: clamp(1.7rem, 3.2vw, 2.4rem); text-shadow: 0 0 18px rgba(255, 183, 3, 0.45); }
+.festive-banner h2 { color: #fff4dc; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.12; max-width: 22ch; }
+.festive-banner p { color: #efd2a8; max-width: 48ch; font-size: var(--fs-md); }
+.festive-cta { margin-top: 6px; box-shadow: 0 10px 28px -12px rgba(226, 87, 10, 0.9); }
+.festive-diyas { display: flex; gap: clamp(8px, 1.6vw, 18px); margin-top: 14px; }
+.diya { width: clamp(38px, 4.6vw, 54px); height: auto; overflow: visible; filter: drop-shadow(0 0 10px rgba(255, 170, 40, 0.45)); }
+.diya-flame { transform-origin: 32px 22px; animation: diyaFlicker 1.6s ease-in-out infinite alternate; animation-delay: var(--flicker-delay, 0ms); }
+@keyframes diyaFlicker {
+  0% { transform: scale(1, 1) rotate(-2deg); opacity: 0.92; }
+  50% { transform: scale(1.06, 1.12) rotate(1.5deg); opacity: 1; }
+  100% { transform: scale(0.96, 1.04) rotate(-1deg); opacity: 0.88; }
+}
+.festive-banner-art { position: relative; min-height: 200px; display: grid; place-items: center; }
+.festive-banner.has-image .festive-banner-art { min-height: 220px; }
+.festive-banner-art .pic { position: absolute; inset: 0; }
+.festive-banner-art .pic img { width: 100%; height: 100%; object-fit: cover; }
+.festive-rangoli { width: min(78%, 260px); height: auto; margin: 18px; animation: rangoliSpin 60s linear infinite; filter: drop-shadow(0 0 24px rgba(255, 159, 28, 0.35)); }
+@keyframes rangoliSpin { to { transform: rotate(360deg); } }
+@media (max-width: 859px) {
+  .festive-banner-art { min-height: 0; order: -1; padding-top: 22px; }
+  .festive-rangoli { width: 150px; margin: 0; }
+  .festive-banner.has-image .festive-banner-art { min-height: 180px; padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marigold, .festive-bell::after, .diya-flame, .festive-rangoli { animation: none; }
+}
+@media (max-width: 719px) {
+  .festive-garland { transform: scaleY(0.72); transform-origin: top; }
+}

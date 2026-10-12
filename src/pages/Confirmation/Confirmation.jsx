@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { money } from '../../utils/format';
 import { useOrderStore } from '../../store/orderStore';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const CONFETTI_COLORS = ['#ff3d19', '#09090b', '#ffb020', '#15803d', '#1d4ed8'];
 
@@ -13,6 +14,8 @@ export default function Confirmation() {
   const lastOrder = useOrderStore((s) => s.lastOrder);
   const order = lastOrder?.code === orderCode ? lastOrder : null;
 
+  useDocumentTitle('Order confirmed');
+
   useEffect(() => {
     if (!order) navigate('/', { replace: true });
   }, [order, navigate]);
@@ -20,6 +23,8 @@ export default function Confirmation() {
   if (!order) {
     return null;
   }
+
+  const firstName = (order.customer || '').trim().split(' ')[0];
 
   return (
     <div className="container section">
@@ -42,7 +47,9 @@ export default function Confirmation() {
           </svg>
         </div>
         <h1 className="display-md">Order confirmed!</h1>
-        <p className="lede">Thank you, {order.customer.split(' ')[0]} — your order {order.code} is now being prepared.</p>
+        <p className="lede">
+          Thank you{firstName ? `, ${firstName}` : ''} — your order {order.code} is now being prepared.
+        </p>
       </div>
 
       <div className="card pad-6" style={{ maxWidth: 560, margin: '0 auto' }}>
@@ -50,12 +57,27 @@ export default function Confirmation() {
           <b>{order.code}</b>
           <span className="badge success">{order.status}</span>
         </div>
-        {order.items.map((it, i) => (
+        {(order.items || []).map((it, i) => (
           <div className="sum-row" key={i}>
-            <span>{it.name} × {it.qty} ({it.weight})</span>
-            <span>{money(it.line)}</span>
+            <span>
+              {it.name} × {it.qty}
+              {it.weight ? ` (${it.weight})` : ''}
+            </span>
+            <span>{money(it.line ?? (it.unit || 0) * (it.qty || 0))}</span>
           </div>
         ))}
+        {order.discount > 0 && (
+          <div className="sum-row">
+            <span>Discount{order.promoCode ? ` (${order.promoCode})` : ''}</span>
+            <span>-{money(order.discount)}</span>
+          </div>
+        )}
+        {typeof order.delivery === 'number' && (
+          <div className="sum-row">
+            <span>Delivery fee</span>
+            <span>{order.delivery === 0 ? 'Free' : money(order.delivery)}</span>
+          </div>
+        )}
         <div className="sum-row total">
           <span>Total paid</span>
           <span>{money(order.amount)}</span>

@@ -3,12 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import DeliveryCalendarModal from '../../components/product/DeliveryCalendarModal';
-import { money, fmtDateShort } from '../../utils/format';
-import { useCartStore } from '../../store/cartStore';
+import { money, fmtDateShort, formatPhone, telHref } from '../../utils/format';
+import { useCartStore, toOrderItems } from '../../store/cartStore';
 import { useOrderStore } from '../../store/orderStore';
 import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
+import { useContentStore } from '../../store/contentStore';
 import { createRazorpayOrder, openRazorpayCheckout } from '../../services/paymentService';
+import { useCartQuote } from '../../hooks/useCartQuote';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { deliverySlots, isSlotAvailable } from '../../utils/delivery';
 
 const PAY_OPTS = [
   { key: 'upi', label: 'UPI', value: 'UPI', sub: 'Google Pay, PhonePe, Paytm & more', icon: 'phone' },
@@ -19,28 +23,40 @@ const PAY_OPTS = [
 export default function Checkout() {
   const navigate = useNavigate();
   const items = useCartStore((s) => s.items);
-  const subtotal = useCartStore((s) => s.subtotal());
-  const discount = useCartStore((s) => s.discount());
-  const deliveryFee = useCartStore((s) => s.deliveryFee());
-  const total = useCartStore((s) => s.total());
   const promo = useCartStore((s) => s.promo);
   const clearCart = useCartStore((s) => s.clearCart);
+  const setQuote = useCartStore((s) => s.setQuote);
   const placeOrder = useOrderStore((s) => s.placeOrder);
+  const checkoutDefaults = useOrderStore((s) => s.checkout);
   const profile = useUserStore((s) => s.profile);
+  const settings = useContentStore((s) => s.settings);
   const pushToast = useUiStore((s) => s.pushToast);
 
   const [name, setName] = useState(profile?.name || '');
   const [email, setEmail] = useState(profile?.email || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [addr, setAddr] = useState(profile?.addr || '');
-  const [date, setDate] = useState(null);
-  const [slot, setSlot] = useState(null);
+  // Date & slot picked on the product page carry over, if still bookable.
+  const [date, setDate] = useState(() => {
+    const d = checkoutDefaults?.date;
+    return d instanceof Date && deliverySlots(settings).some((sl) => isSlotAvailable(d, sl, settings)) ? d : null;
+  });
+  const [slot, setSlot] = useState(() => {
+    const { date: d, slot: sl } = checkoutDefaults || {};
+    return d instanceof Date && sl && deliverySlots(settings).includes(sl) && isSlotAvailable(d, sl, settings) ? sl : null;
+  });
   const [calOpen, setCalOpen] = useState(false);
   const [msg, setMsg] = useState('');
   const [notes, setNotes] = useState('');
   const [pay, setPay] = useState('upi');
   const [placing, setPlacing] = useState(false);
+  // Set when Razorpay took the money but saving the order failed: { payload, paymentId, message }.
+  const [failure, setFailure] = useState(null);
   const orderPlacedRef = useRef(false);
+  const { subtotal, discount, delivery: deliveryFee, total, email: quoteEmail, error: quoteError } = useCartQuote({ email });
+  const businessPhone = settings?.phones?.[0];
+
+  useDocumentTitle('Checkout');
 
   useEffect(() => {
     if (items.length === 0 && !orderPlacedRef.current) navigate('/cart', { replace: true });
@@ -52,50 +68,88 @@ export default function Checkout() {
 
   const valid = name.trim() && email.includes('@') && phone.trim().length >= 8 && addr.trim() && date && slot;
 
+  /** Saves the order for a completed payment. Safe to call again with the same payload. */
+  const submitOrder = async (payload) => {
+    setPlacing(true);
+    try {
+      const order = await placeOrder(payload);
+      orderPlacedRef.current = true;
+      setFailure(null);
+      clearCart();
+      navigate('/confirmation', { state: { orderCode: order.code } });
+    } catch (err) {
+      setFailure({ payload, paymentId: payload.razorpayPaymentId, message: err.message });
+      pushToast({
+        title: 'Payment received — order not confirmed yet',
+        subtitle: `Payment ID ${payload.razorpayPaymentId}. Tap “Try again” or call us — please don't pay twice.`,
+        kind: 'err',
+      });
+      setPlacing(false);
+    }
+  };
+
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    if (failure) return;
     if (!valid) {
       pushToast({ title: 'Fill in all required fields', subtitle: 'Address, delivery date and slot are required.', kind: 'err' });
       return;
     }
+    if (!isSlotAvailable(date, slot, settings)) {
+      pushToast({ title: 'That slot is no longer available', subtitle: 'Please choose another delivery date or slot.', kind: 'err' });
+      return;
+    }
     setPlacing(true);
+    const orderItems = toOrderItems(items);
+    const promoCode = promo?.code || '';
+    const buyerEmail = email.trim();
+
+    let rzpOrder;
     try {
-      const rzpOrder = await createRazorpayOrder(total);
-      const payment = await openRazorpayCheckout({
+      rzpOrder = await createRazorpayOrder({ items: orderItems, promoCode, email: buyerEmail });
+      // Show exactly what the server is about to charge.
+      if (rzpOrder.quote) setQuote(rzpOrder.quote, quoteEmail);
+    } catch (err) {
+      pushToast({ title: 'Could not start payment', subtitle: err.message, kind: 'err' });
+      setPlacing(false);
+      return;
+    }
+
+    let payment;
+    try {
+      payment = await openRazorpayCheckout({
         orderId: rzpOrder.orderId,
         amount: rzpOrder.amount,
         currency: rzpOrder.currency,
         keyId: rzpOrder.keyId,
         name,
-        email,
+        email: buyerEmail,
         phone,
       });
-
-      const order = await placeOrder({
-        customer: name,
-        email,
-        phone,
-        addr,
-        items: items.map((i) => ({ name: i.name, weight: i.weight, qty: i.qty, line: i.unit * i.qty, pid: i.pid })),
-        amount: total,
-        deliver: `${fmtDateShort(date)} 2026`,
-        slot,
-        msg,
-        notes,
-        pay: PAY_OPTS.find((p) => p.key === pay)?.value,
-        ...payment,
-      });
-      orderPlacedRef.current = true;
-      clearCart();
-      navigate('/confirmation', { state: { orderCode: order.code } });
     } catch (err) {
       if (err.message === 'Payment cancelled') {
         pushToast({ title: 'Payment cancelled', subtitle: 'Your cart is still saved — try again whenever you\'re ready.', kind: 'info' });
       } else {
-        pushToast({ title: 'Could not place order', subtitle: err.message, kind: 'err' });
+        pushToast({ title: 'Payment failed', subtitle: err.message, kind: 'err' });
       }
       setPlacing(false);
+      return;
     }
+
+    await submitOrder({
+      customer: name.trim(),
+      email: buyerEmail,
+      phone: phone.trim(),
+      addr: addr.trim(),
+      items: orderItems,
+      promoCode,
+      deliver: `${fmtDateShort(date)} ${date.getFullYear()}`,
+      slot,
+      msg,
+      notes,
+      pay: PAY_OPTS.find((p) => p.key === pay)?.value,
+      ...payment,
+    });
   };
 
   return (
@@ -204,10 +258,35 @@ export default function Checkout() {
             <span>Total</span>
             <span>{money(total)}</span>
           </div>
-          <button className="btn btn-primary btn-block" type="submit" disabled={placing}>
-            <Icon name="lock" className="icon icon-sm" />
-            {placing ? 'Opening secure payment…' : `Pay ${money(total)}`}
-          </button>
+          {quoteError && !failure && (
+            <p className="tiny" role="alert" style={{ marginBottom: 12, color: 'var(--c-error)' }}>
+              {quoteError}
+            </p>
+          )}
+          {failure ? (
+            <div className="stack gap-3">
+              <div className="card pad-4" role="alert" style={{ background: 'var(--c-error-soft)', borderColor: 'transparent' }}>
+                <b className="small">Your payment went through, but we couldn't confirm the order.</b>
+                <p className="tiny" style={{ marginTop: 6 }}>
+                  {failure.message} Please don't pay again — tap Try again
+                  {businessPhone ? (
+                    <>
+                      {' '}or call us on <a className="link-underline" href={telHref(businessPhone)}>{formatPhone(businessPhone)}</a>
+                    </>
+                  ) : null}{' '}
+                  and quote payment ID <span className="dv-mono">{failure.paymentId}</span>.
+                </p>
+              </div>
+              <button className="btn btn-primary btn-block" type="button" disabled={placing} onClick={() => submitOrder(failure.payload)}>
+                {placing ? 'Confirming your order…' : 'Try again'}
+              </button>
+            </div>
+          ) : (
+            <button className="btn btn-primary btn-block" type="submit" disabled={placing}>
+              <Icon name="lock" className="icon icon-sm" />
+              {placing ? 'Opening secure payment…' : `Pay ${money(total)}`}
+            </button>
+          )}
           <p className="tiny muted text-center" style={{ marginTop: 10 }}>
             Payments secured by Razorpay
           </p>

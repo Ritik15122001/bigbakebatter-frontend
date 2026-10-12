@@ -15,10 +15,15 @@ export default function NewsletterForm() {
       return;
     }
     setSubmitting(true);
-    await subscribeNewsletter(email);
-    setSubmitting(false);
-    setEmail('');
-    pushToast({ title: "You're subscribed", subtitle: "We'll email you when something new comes out of the oven.", kind: 'ok' });
+    try {
+      await subscribeNewsletter(email.trim());
+      setEmail('');
+      pushToast({ title: "You're subscribed", subtitle: "We'll email you when something new comes out of the oven.", kind: 'ok' });
+    } catch (err) {
+      pushToast({ title: 'Could not subscribe', subtitle: err.message || 'Please try again in a moment.', kind: 'err' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

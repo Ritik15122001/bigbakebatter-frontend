@@ -14,6 +14,7 @@ import JournalSection from '../../components/sections/JournalSection';
 import FAQSection from '../../components/sections/FAQSection';
 import NewsletterSection from '../../components/sections/NewsletterSection';
 import { useContentStore } from '../../store/contentStore';
+import FestiveBanner from '../../festive/FestiveBanner';
 
 export default function Home() {
   const banners = useContentStore((s) => s.banners);
@@ -29,6 +30,7 @@ export default function Home() {
           <TrustStrip />
         </div>
       </section>
+      <FestiveBanner />
       <FeaturedSection />
       <OccasionsSection />
       <CategoryRail />

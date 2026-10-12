@@ -5,6 +5,9 @@ import { useCartStore } from '../../store/cartStore';
 import { useUiStore } from '../../store/uiStore';
 import { useEscapeToClose } from '../../hooks/useEscapeToClose';
 import { money } from '../../utils/format';
+import { weightLabel } from '../../data/products';
+import { useUserStore } from '../../store/userStore';
+import { useCartQuote } from '../../hooks/useCartQuote';
 
 export default function CartDrawer() {
   const open = useUiStore((s) => s.cartDrawerOpen);
@@ -12,7 +15,8 @@ export default function CartDrawer() {
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
-  const subtotal = useCartStore((s) => s.subtotal());
+  const profileEmail = useUserStore((s) => s.profile?.email || '');
+  const { subtotal, amountToFreeDelivery } = useCartQuote({ email: profileEmail, enabled: open });
 
   useEscapeToClose(open, closeCartDrawer);
 
@@ -44,17 +48,23 @@ export default function CartDrawer() {
             <>
               {items.map((i) => (
                 <div className="mini-line" key={i.key}>
-                  <Link className="mt" to={`/product/${i.pid}`} onClick={closeCartDrawer}>
-                    <Pic src={i.image} alt={i.name} ph={i.ph} />
-                  </Link>
+                  {i.isAddon ? (
+                    <span className="mt">
+                      <Pic src={i.image} alt={i.name} ph={i.ph} />
+                    </span>
+                  ) : (
+                    <Link className="mt" to={`/product/${i.pid}`} onClick={closeCartDrawer}>
+                      <Pic src={i.image} alt={i.name} ph={i.ph} />
+                    </Link>
+                  )}
                   <span className="stack grow gap-1">
                     <b style={{ fontSize: 'var(--fs-sm)' }}>{i.name}</b>
                     <span className="tiny muted">
-                      {i.weight}
+                      {weightLabel(i)}
                       {i.eggless ? ' · Eggless' : ''}
                     </span>
                     <span className="row between center" style={{ marginTop: 6 }}>
-                      <span className="qty" style={{ height: 30 }}>
+                      <span className="qty qty-sm">
                         <button aria-label="Decrease" onClick={() => updateQty(i.key, -1)}>
                           <Icon name="minus" className="icon icon-sm" />
                         </button>
@@ -71,11 +81,11 @@ export default function CartDrawer() {
                   </button>
                 </div>
               ))}
-              {subtotal < 1500 && (
+              {amountToFreeDelivery > 0 && (
                 <div className="card pad-4" style={{ marginTop: 16, background: 'var(--c-gold-soft)' }}>
                   <div className="row gap-3">
                     <Icon name="truck" className="icon icon-sm" />
-                    <span className="small">Add {money(1500 - subtotal)} more for free delivery.</span>
+                    <span className="small">Add {money(amountToFreeDelivery)} more for free delivery.</span>
                   </div>
                 </div>
               )}

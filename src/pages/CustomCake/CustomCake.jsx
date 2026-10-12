@@ -3,14 +3,21 @@ import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import { useUiStore } from '../../store/uiStore';
 import { submitEnquiry } from '../../services/enquiryService';
+import { useSection } from '../../hooks/useSection';
+import { SITE_DEFAULTS } from '../../data/siteDefaults';
+import { fill } from '../../utils/fill';
 
-const STEPS = ['Occasion', 'Date', 'Guests', 'Budget', 'Requirements', 'Inspiration', 'Review'];
-const OCCASIONS = ['Birthday', 'Anniversary', 'Wedding', 'Baby Shower', 'Corporate', 'Other'];
-const BUDGETS = ['Under ₹1,500', '₹1,500 – ₹3,000', '₹3,000 – ₹5,000', '₹5,000 – ₹8,000', '₹8,000+'];
-const GUEST_RANGES = ['Under 10', '10–20', '20–40', '40–60', '60+'];
+// The wizard always has these 7 steps (the logic below indexes them); only their wording is editable.
+const DEFAULT_STEPS = SITE_DEFAULTS['custom.page'].steps;
 
 export default function CustomCake() {
   const pushToast = useUiStore((s) => s.pushToast);
+  const c = useSection('custom.page');
+  const steps = DEFAULT_STEPS.map((d, i) => ({ label: c.steps[i]?.label || d.label, question: c.steps[i]?.question ?? d.question }));
+  const STEPS = steps.map((s) => s.label);
+  const OCCASIONS = c.occasions.map((o) => o.label);
+  const BUDGETS = c.budgets.map((o) => o.label);
+  const GUEST_RANGES = c.guestRanges.map((o) => o.label);
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -79,9 +86,9 @@ export default function CustomCake() {
             <path d="M20 6 9 17l-5-5" />
           </svg>
         </div>
-        <h1 className="display-md">Thanks, {form.name.split(' ')[0]}!</h1>
+        <h1 className="display-md">{fill(c.thanksTitle, { name: form.name.split(' ')[0] })}</h1>
         <p className="lede" style={{ maxWidth: 480, margin: '0 auto' }}>
-          Your custom cake enquiry has been sent. Our bakers will get back to you with a design and a quote within 24 hours.
+          {c.thanksText}
         </p>
       </div>
     );
@@ -92,13 +99,13 @@ export default function CustomCake() {
   return (
     <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Custom cake' }]} />
-      <h1 className="display-md" style={{ marginBottom: 6 }}>Create your custom cake</h1>
-      <p className="lede" style={{ marginBottom: 28 }}>Tell us your idea — our bakers design and quote it within 24 hours.</p>
+      <h1 className="display-md" style={{ marginBottom: 6 }}>{c.title}</h1>
+      <p className="lede" style={{ marginBottom: 28 }}>{c.intro}</p>
 
       <div className="wiz-steps">
         {STEPS.map((s, i) => (
           <button
-            key={s}
+            key={i}
             type="button"
             className={`wiz-pill ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`}
             onClick={() => i < step && setStep(i)}
@@ -116,7 +123,7 @@ export default function CustomCake() {
         <div className="wiz-panel" style={{ maxWidth: 640 }}>
           {step === 0 && (
             <div className="field">
-              <label>What's the occasion?</label>
+              <label>{steps[0].question}</label>
               <div className="opt-row">
                 {OCCASIONS.map((o) => (
                   <button key={o} type="button" className={`opt ${form.occasion === o ? 'on' : ''}`} onClick={() => set({ occasion: o })}>
@@ -129,14 +136,14 @@ export default function CustomCake() {
 
           {step === 1 && (
             <div className="field">
-              <label>When do you need it delivered?</label>
+              <label>{steps[1].question}</label>
               <input className="input" type="date" value={form.date} onChange={(e) => set({ date: e.target.value })} />
             </div>
           )}
 
           {step === 2 && (
             <div className="field">
-              <label>How many guests?</label>
+              <label>{steps[2].question}</label>
               <div className="opt-row">
                 {GUEST_RANGES.map((g) => (
                   <button key={g} type="button" className={`opt ${form.guests === g ? 'on' : ''}`} onClick={() => set({ guests: g })}>
@@ -149,7 +156,7 @@ export default function CustomCake() {
 
           {step === 3 && (
             <div className="field">
-              <label>What's your budget?</label>
+              <label>{steps[3].question}</label>
               <div className="opt-row">
                 {BUDGETS.map((b) => (
                   <button key={b} type="button" className={`opt ${form.budget === b ? 'on' : ''}`} onClick={() => set({ budget: b })}>
@@ -162,11 +169,11 @@ export default function CustomCake() {
 
           {step === 4 && (
             <div className="field">
-              <label>Describe what you have in mind</label>
+              <label>{steps[4].question}</label>
               <textarea
                 className="textarea"
                 rows={5}
-                placeholder="Flavour, size, theme, colours, message on the cake..."
+                placeholder={c.briefPlaceholder}
                 value={form.brief}
                 onChange={(e) => set({ brief: e.target.value })}
               />
@@ -175,10 +182,10 @@ export default function CustomCake() {
 
           {step === 5 && (
             <div className="field">
-              <label>Inspiration photos (optional)</label>
+              <label>{steps[5].question}</label>
               <label className="dropzone" style={{ display: 'block' }}>
                 <Icon name="camera" className="icon icon-lg" />
-                <p style={{ marginTop: 10 }}>Click to upload reference photos</p>
+                <p style={{ marginTop: 10 }}>{c.uploadText}</p>
                 <input type="file" accept="image/*" multiple className="sr-only" onChange={addFiles} />
               </label>
               {form.files.length > 0 && (

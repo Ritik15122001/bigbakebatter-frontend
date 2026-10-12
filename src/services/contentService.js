@@ -40,6 +40,11 @@ export async function getSettings() {
   return api.get(ENDPOINTS.settings);
 }
 
+/** Every editable site section: `{ [key]: data }` (registry defaults merged with admin edits). */
+export async function getSiteContent() {
+  return api.get(ENDPOINTS.content);
+}
+
 export async function subscribeNewsletter(email) {
   return api.post(ENDPOINTS.newsletter, { email });
 }

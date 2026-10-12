@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import Icon from './Icon';
+import SmartLink from './SmartLink';
 
 export default function SectionHead({ kicker, title, sub, link }) {
   return (
@@ -10,10 +10,10 @@ export default function SectionHead({ kicker, title, sub, link }) {
         {sub && <p className="lede">{sub}</p>}
       </div>
       {link && (
-        <Link className="btn btn-outline btn-sm" to={link.to}>
+        <SmartLink className="btn btn-outline btn-sm" to={link.to}>
           {link.label}
           <Icon name="aright" className="icon icon-sm" />
-        </Link>
+        </SmartLink>
       )}
     </div>
   );

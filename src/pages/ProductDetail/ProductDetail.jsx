@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
@@ -10,21 +10,35 @@ import SectionHead from '../../components/common/SectionHead';
 import ProductGrid from '../../components/product/ProductGrid';
 import QuantitySelector from '../../components/cart/QuantitySelector';
 import DeliveryCalendarModal from '../../components/product/DeliveryCalendarModal';
-import { weightsForProduct } from '../../data/products';
+import { weightsForProduct, isBox } from '../../data/products';
+import { useOrderStore } from '../../store/orderStore';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { money, fmtDateShort } from '../../utils/format';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { useUiStore } from '../../store/uiStore';
 import { useProductStore } from '../../store/productStore';
 import { shareProduct } from '../../utils/share';
+import RichText from '../../components/common/RichText';
+import { useContentStore } from '../../store/contentStore';
+import { useSection } from '../../hooks/useSection';
 
-const TABS = ['Description', 'Ingredients & care', 'Delivery', 'Reviews'];
+// Tab ids; their visible names come from the editable `product.page` section.
+const TABS = [
+  { id: 'desc', label: 'descriptionTab' },
+  { id: 'ingredients', label: 'ingredientsTab' },
+  { id: 'delivery', label: 'deliveryTab' },
+  { id: 'reviews', label: 'reviewsTab' },
+];
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const products = useProductStore((s) => s.products);
-  const product = products.find((p) => p.id === id);
+  // Look up in allProducts so a direct link still works if its category is switched off.
+  const allProducts = useProductStore((s) => s.allProducts);
+  const product = allProducts.find((p) => p.id === id);
+  const setCheckoutField = useOrderStore((s) => s.setCheckoutField);
+  useDocumentTitle(product?.name);
 
   const addItem = useCartStore((s) => s.addItem);
   const isWished = useWishlistStore((s) => s.isWished(id));
@@ -39,7 +53,9 @@ export default function ProductDetail() {
   const [date, setDate] = useState(null);
   const [slot, setSlot] = useState(null);
   const [calOpen, setCalOpen] = useState(false);
-  const [tab, setTab] = useState(TABS[0]);
+  const [tab, setTab] = useState(TABS[0].id);
+  const copy = useSection('product.page');
+  const siteReviews = useContentStore((s) => s.reviews);
 
   const related = useMemo(
     () => (product ? products.filter((p) => p.cat === product.cat && p.id !== product.id).slice(0, 4) : []),
@@ -49,28 +65,32 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <div className="container section text-center">
-        <h1>Cake not found</h1>
-        <p className="lede">That one may have sold out for good. Have a look at the rest of the menu.</p>
+        <h1>{copy.notFoundTitle}</h1>
+        <p className="lede">{copy.notFoundText}</p>
         <Link className="btn btn-primary" to="/shop">
-          Back to shop
+          {copy.notFoundButton}
         </Link>
       </div>
     );
   }
 
   const weights = weightsForProduct(product);
-  const price = weights[weightIdx].amount;
+  // Box products sell at one fixed price: no weight picker, always the first option.
+  const box = isBox(product);
+  const wIdx = box ? 0 : Math.min(weightIdx, weights.length - 1);
+  const price = weights[wIdx].amount;
+  const images = Array.isArray(product.img) ? product.img : [];
   const out = product.stock === 'Out of stock';
 
   const buildOpts = () => ({ eggless: true, msg });
 
   const handleAdd = () => {
-    addItem(product, weightIdx, qty, buildOpts());
-    pushToast({ title: 'Added to cart', subtitle: `${product.name} · ${weights[weightIdx].w}`, kind: 'ok' });
+    addItem(product, wIdx, qty, buildOpts());
+    pushToast({ title: 'Added to cart', subtitle: box ? product.name : `${product.name} · ${weights[wIdx].w}`, kind: 'ok' });
   };
 
   const handleBuyNow = () => {
-    addItem(product, weightIdx, qty, buildOpts());
+    addItem(product, wIdx, qty, buildOpts());
     openAddonsModal();
   };
 
@@ -94,10 +114,10 @@ export default function ProductDetail() {
       <div className="pdp">
         <div className="gallery">
           <div className="gal-main">
-            <Pic src={product.img[activeImg]} alt={product.name} ph={product.ph} />
+            <Pic src={images[activeImg]} alt={product.name} ph={product.ph} />
           </div>
           <div className="gal-thumbs">
-            {product.img.map((src, i) => (
+            {images.map((src, i) => (
               <button key={src} className={i === activeImg ? 'on' : ''} onClick={() => setActiveImg(i)} aria-label={`Photo ${i + 1}`}>
                 <Pic src={src} alt="" ph={product.ph} />
               </button>
@@ -107,7 +127,7 @@ export default function ProductDetail() {
 
         <div>
           <span className="row gap-2 center" style={{ marginBottom: 6 }}>
-            <PureVegMark label="100% Pure Veg" />
+            <PureVegMark label={copy.vegLabel} />
             {product.tag && <span className="badge">{product.tag}</span>}
           </span>
           <h1 className="pdp-title">{product.name}</h1>
@@ -124,17 +144,19 @@ export default function ProductDetail() {
             {out && <span className="badge err">Sold out</span>}
           </div>
 
-          <div className="field" style={{ marginBottom: 18 }}>
-            <label>Weight</label>
-            <div className="opt-row">
-              {weights.map((w, i) => (
-                <button key={w.w} className={`opt ${i === weightIdx ? 'on' : ''}`} onClick={() => setWeightIdx(i)}>
-                  {w.w}
-                  <small>{money(w.amount)}</small>
-                </button>
-              ))}
+          {!box && (
+            <div className="field" style={{ marginBottom: 18 }}>
+              <label>Weight</label>
+              <div className="opt-row">
+                {weights.map((w, i) => (
+                  <button key={w.w} className={`opt ${i === wIdx ? 'on' : ''}`} onClick={() => setWeightIdx(i)}>
+                    {w.w}
+                    <small>{money(w.amount)}</small>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="field" style={{ marginBottom: 18 }}>
             <label htmlFor="cakemsg">Message on cake (free, optional)</label>
@@ -181,19 +203,17 @@ export default function ProductDetail() {
 
           <dl className="spec-list" style={{ marginTop: 20 }}>
             <div>
-              <dt>Category</dt>
+              <dt>{copy.categoryLabel}</dt>
               <dd>{product.cat}</dd>
             </div>
+            {copy.specs.map((sp, i) => (
+              <div key={i}>
+                <dt>{sp.label}</dt>
+                <dd>{sp.value}</dd>
+              </div>
+            ))}
             <div>
-              <dt>Dietary</dt>
-              <dd>Eggless · Pure veg</dd>
-            </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd>Same-day before 2 PM</dd>
-            </div>
-            <div>
-              <dt>Availability</dt>
+              <dt>{copy.availabilityLabel}</dt>
               <dd>{product.stock}</dd>
             </div>
           </dl>
@@ -203,44 +223,43 @@ export default function ProductDetail() {
       <div className="pdp-tabbody">
         <div className="tabs" role="tablist">
           {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-              {t}
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+              {copy[t.label]}
             </button>
           ))}
         </div>
 
-        {tab === 'Description' && (
+        {tab === 'desc' && (
           <div style={{ paddingTop: 24, maxWidth: '70ch' }}>
             <p>{product.desc}</p>
           </div>
         )}
 
-        {tab === 'Ingredients & care' && (
+        {tab === 'ingredients' && (
           <div style={{ paddingTop: 24, maxWidth: '70ch' }}>
-            <p>Made with refined flour, dairy cream, sugar and natural flavouring — completely eggless. Baked without preservatives.</p>
-            <p>Refrigerate until an hour before serving. Best enjoyed within 24 hours of delivery.</p>
+            <RichText text={copy.ingredients} />
           </div>
         )}
 
-        {tab === 'Delivery' && (
+        {tab === 'delivery' && (
           <div style={{ paddingTop: 24, maxWidth: '70ch' }}>
-            <p>Order before 2 PM for same-day delivery in serviceable areas. Pick a slot at checkout — we'll text you when the rider is on the way.</p>
-            <p>Cash on delivery is not available; pay securely online via UPI, card or net banking.</p>
+            <RichText text={copy.delivery} />
           </div>
         )}
 
-        {tab === 'Reviews' && (
+        {tab === 'reviews' && (
           <div style={{ paddingTop: 24 }} className="tab-split">
+            {/* Real customer reviews (admin → Reviews), same card markup the placeholder used. */}
             <div className="review-grid">
-              {[1, 2].map((i) => (
-                <div className="review" key={i}>
-                  <p className="quote">Delicious and delivered right on time. Will order again for sure.</p>
+              {siteReviews.slice(0, 2).map((r, i) => (
+                <div className="review" key={r.id || i}>
+                  <p className="quote">{r.text}</p>
                   <div className="who">
-                    <span className="avatar">R</span>
+                    <span className="avatar">{(r.name || '?')[0]}</span>
                     <span>
-                      <b style={{ display: 'block', fontSize: 'var(--fs-sm)' }}>Reviewer {i}</b>
+                      <b style={{ display: 'block', fontSize: 'var(--fs-sm)' }}>{r.name}</b>
                     </span>
-                    <Stars rating={5} />
+                    <Stars rating={r.rating} />
                   </div>
                 </div>
               ))}
@@ -265,7 +284,7 @@ export default function ProductDetail() {
       {related.length > 0 && (
         <div style={{ marginTop: 'var(--s-9)' }}>
           <Reveal>
-            <SectionHead kicker="You may also like" title="More from this category" />
+            <SectionHead kicker={copy.relatedKicker} title={copy.relatedTitle} />
           </Reveal>
           <ProductGrid products={related} />
         </div>
@@ -291,6 +310,9 @@ export default function ProductDetail() {
         onPick={(d, s) => {
           setDate(d);
           setSlot(s);
+          // Carry the choice into checkout as its default.
+          setCheckoutField('date', d);
+          setCheckoutField('slot', s);
           setCalOpen(false);
         }}
       />

@@ -1,3 +1,5 @@
+import { useProductStore } from '../store/productStore';
+
 const IMG = 'https://images.unsplash.com/';
 const Q = '?auto=format&fit=crop&w=900&q=70';
 const QL = '?auto=format&fit=crop&w=1600&q=72';
@@ -120,16 +122,43 @@ export function weightsFor(base) {
 
 // Prefers explicit per-weight prices the admin set on the product; any
 // weight left unset falls back to the default multiplier of the base price.
+// Admin-defined labels beyond the four defaults (e.g. "3 KG") are appended in
+// the order they were defined — the backend prices those via the same override.
 export function weightsForProduct(product) {
-  const overrides = new Map((product?.weights || []).map((w) => [w.w, w.price]));
-  return WEIGHTS_DEF.map((o) => ({
+  const defined = (Array.isArray(product?.weights) ? product.weights : []).filter(
+    (w) => w && typeof w.w === 'string' && w.w.trim() && Number.isFinite(Number(w.price))
+  );
+  const overrides = new Map(defined.map((w) => [w.w, Number(w.price)]));
+  const base = Number(product?.base) || 0;
+  const list = WEIGHTS_DEF.map((o) => ({
     w: o.w,
-    amount: overrides.has(o.w) ? overrides.get(o.w) : Math.round((product.base * o.mult) / 10) * 10,
+    amount: overrides.has(o.w) ? overrides.get(o.w) : Math.round((base * o.mult) / 10) * 10,
   }));
+  const seen = new Set(list.map((o) => o.w));
+  for (const w of defined) {
+    if (seen.has(w.w)) continue;
+    seen.add(w.w);
+    list.push({ w: w.w, amount: Number(w.price) });
+  }
+  return list;
 }
 
-export function isBox(product) {
+/**
+ * Box products (brownies, cupcakes, …) sell at a single price with no weight
+ * picker. Driven by the category's `isBox` flag; falls back to the old
+ * hard-coded names while categories haven't loaded.
+ */
+export function isBox(product, categories = useProductStore.getState().categories) {
+  if (!product) return false;
+  const cat = (categories || []).find((c) => c.name === product.cat);
+  if (cat && typeof cat.isBox === 'boolean') return cat.isBox;
   return product.cat === 'Brownies' || product.cat === 'Cupcakes';
+}
+
+/** Label shown for a cart line / toast: boxes have no weight to show. */
+export function weightLabel(line) {
+  if (!line) return '';
+  return line.box ? 'Box' : line.weight || '';
 }
 
 export { IMG, Q, QL };

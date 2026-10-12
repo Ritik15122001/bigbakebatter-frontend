@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon';
 import Pic from '../common/Pic';
+import SmartLink from '../common/SmartLink';
 import { useProductStore } from '../../store/productStore';
+import { useSection } from '../../hooks/useSection';
 
 function MerchThumb({ product, label }) {
   return (
@@ -15,39 +17,46 @@ function MerchThumb({ product, label }) {
 
 export default function MerchGrid() {
   const products = useProductStore((s) => s.products);
+  const c = useSection('home.merch');
 
   const cards = useMemo(() => {
     if (!products.length) return [];
-    const byCat = (name) => products.filter((p) => p.cat === name);
-    const cheap = products.filter((p) => p.base < 650).slice(0, 4);
+    const cheap = products.filter((p) => p.base < c.valueMaxPrice).slice(0, 4);
     const egg = products.filter((p) => p.eggless).slice(0, 4);
     const best = [...products].sort((a, b) => b.sold - a.sold).slice(0, 4);
-    const occ = [byCat('Birthday')[0], byCat('Anniversary')[0], byCat('Cupcakes')[0], byCat('Cheesecakes')[0]].filter(Boolean);
+    // One tile per configured category: its first cake, captioned with the category (or a custom caption).
+    const occ = c.occasionTiles
+      .slice(0, 4)
+      .map((t) => {
+        const product = products.find((p) => p.cat === t.category);
+        return product ? { product, label: t.label || t.category } : null;
+      })
+      .filter(Boolean);
 
     return [
-      { title: 'Shop by occasion', items: occ, labels: ['Birthday', 'Anniversary', 'Cupcakes', 'Cheesecakes'], link: 'Browse all occasions' },
-      { title: 'Bestsellers this week', items: best, labels: null, link: 'See all bestsellers' },
-      { title: 'Under ₹650 · everyday bakes', items: cheap, labels: null, link: 'See more value picks' },
-      { title: '100% pure veg, no exceptions', items: egg, labels: null, link: 'Explore the full menu' },
+      { title: c.occasionTitle, items: occ.map((o) => o.product), labels: occ.map((o) => o.label), link: c.occasionLink, to: c.occasionLinkTo },
+      { title: c.bestTitle, items: best, labels: null, link: c.bestLink, to: c.bestLinkTo },
+      { title: c.valueTitle, items: cheap, labels: null, link: c.valueLink, to: c.valueLinkTo },
+      { title: c.vegTitle, items: egg, labels: null, link: c.vegLink, to: c.vegLinkTo },
     ];
-  }, [products]);
+  }, [products, c]);
 
   if (!cards.length) return null;
 
   return (
     <div className="merch-grid">
-      {cards.map((c) => (
-        <article className="merch-card" key={c.title}>
-          <h3>{c.title}</h3>
+      {cards.map((card, ci) => (
+        <article className="merch-card" key={ci}>
+          <h3>{card.title}</h3>
           <div className="merch-thumbs">
-            {c.items.map((p, i) => (
-              <MerchThumb key={p.id} product={p} label={c.labels ? c.labels[i] : null} />
+            {card.items.map((p, i) => (
+              <MerchThumb key={p.id} product={p} label={card.labels ? card.labels[i] : null} />
             ))}
           </div>
-          <Link className="mlink" to="/shop">
-            {c.link}
+          <SmartLink className="mlink" to={card.to}>
+            {card.link}
             <Icon name="aright" className="icon icon-sm" />
-          </Link>
+          </SmartLink>
         </article>
       ))}
     </div>

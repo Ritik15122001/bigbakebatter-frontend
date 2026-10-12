@@ -10,7 +10,7 @@ export default function EmptyState({ icon, title, text, action }) {
       <h3>{title}</h3>
       <p>{text}</p>
       {action && (
-        <Link className="btn btn-primary" to={action.to}>
+        <Link className="btn btn-primary" to={action.to} onClick={action.onClick}>
           {action.label}
         </Link>
       )}

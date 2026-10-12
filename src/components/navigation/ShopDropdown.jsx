@@ -2,9 +2,11 @@ import { useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Icon from '../common/Icon';
 import { useProductStore } from '../../store/productStore';
+import { useSection } from '../../hooks/useSection';
 
 export default function ShopDropdown() {
   const categories = useProductStore((s) => s.categories);
+  const nav = useSection('layout.nav');
   const [open, setOpen] = useState(false);
   const closeTimer = useRef(null);
 
@@ -23,7 +25,7 @@ export default function ShopDropdown() {
         className={({ isActive }) => `shop-dd-trigger ${isActive ? 'active' : ''}`}
         onClick={() => setOpen(false)}
       >
-        Shop
+        {nav.shopLabel}
         <Icon name="cdown" className="icon icon-sm" />
       </NavLink>
       <div className={`shop-dd-panel ${open ? 'open' : ''}`}>
@@ -38,7 +40,7 @@ export default function ShopDropdown() {
             ))}
         </div>
         <Link className="shop-dd-all" to="/shop" onClick={() => setOpen(false)}>
-          View all cakes
+          {nav.shopAllLabel}
           <Icon name="aright" className="icon icon-sm" />
         </Link>
       </div>

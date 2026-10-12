@@ -5,6 +5,9 @@ import EmptyState from '../../components/common/EmptyState';
 import Icon from '../../components/common/Icon';
 import ProductGrid from '../../components/product/ProductGrid';
 import { useProductStore, filterProducts, PRICE_BANDS } from '../../store/productStore';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useSection } from '../../hooks/useSection';
+import { fill } from '../../utils/fill';
 
 const SORTS = [
   { key: 'pop', label: 'Most popular' },
@@ -85,6 +88,9 @@ export default function Shop() {
   const clearFilters = useProductStore((s) => s.clearFilters);
   const setSort = useProductStore((s) => s.setSort);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const head = useSection('shop.head');
+
+  useDocumentTitle('Shop cakes & desserts');
 
   useEffect(() => {
     const cat = searchParams.get('category');
@@ -110,8 +116,8 @@ export default function Shop() {
       <div className="page-head">
         <div className="container">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shop' }]} />
-          <h1 className="display-md">All cakes &amp; desserts</h1>
-          <p className="lede">100% pure veg, always eggless — {products.length} bakes to choose from.</p>
+          <h1 className="display-md">{head.title}</h1>
+          <p className="lede">{fill(head.sub, { count: products.length })}</p>
         </div>
       </div>
 
@@ -175,7 +181,7 @@ export default function Shop() {
                 icon="search"
                 title="No cakes match those filters"
                 text="Try clearing a few filters or searching for something else."
-                action={{ to: '/shop', label: 'Clear filters' }}
+                action={{ to: '/shop', label: 'Clear filters', onClick: clearFilters }}
               />
             ) : (
               <ProductGrid products={list} />

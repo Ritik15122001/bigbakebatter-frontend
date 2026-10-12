@@ -4,7 +4,7 @@ import EmptyState from '../../components/common/EmptyState';
 import Icon from '../../components/common/Icon';
 import Modal from '../../components/common/Modal';
 import { money } from '../../utils/format';
-import { fmtDateTime } from './OrdersTab';
+import { fmtDateTime } from './orderFormat';
 
 const FILTERS = ['All', 'Paid', 'Refunded'];
 const METHOD_ICON = { UPI: 'phone', Card: 'gift', 'Net Banking': 'home' };

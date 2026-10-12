@@ -1,17 +1,19 @@
 import Reveal from '../common/Reveal';
 import NewsletterForm from '../forms/NewsletterForm';
+import { useSection } from '../../hooks/useSection';
 
 export default function NewsletterSection() {
+  const c = useSection('home.newsletter');
   return (
     <section className="section-tight">
       <div className="container">
         <Reveal className="news">
           <div>
-            <span className="kicker kicker-script">Stay in the loop</span>
+            <span className="kicker kicker-script">{c.kicker}</span>
             <h2 className="display-sm" style={{ margin: '12px 0 10px' }}>
-              Seasonal bakes, first
+              {c.title}
             </h2>
-            <p className="lede">One email a month: new flavours, festival specials and the occasional discount code.</p>
+            <p className="lede">{c.text}</p>
           </div>
           <NewsletterForm />
         </Reveal>

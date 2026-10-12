@@ -9,14 +9,25 @@ import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
+import { useSection } from '../../hooks/useSection';
+import FestiveGarland from '../../festive/FestiveGarland';
+import { isExternalHref } from '../../utils/fill';
 
-const NAV_LINKS_BEFORE = [{ to: '/', label: 'Home', end: true }];
-const NAV_LINKS_AFTER = [
-  { to: '/custom', label: 'Custom Cakes' },
-  { to: '/corporate-cakes', label: 'Corporate' },
-  { to: '/about', label: 'About' },
-  { to: '/blog', label: 'Blog' },
-];
+/** Header menu link from the editable `layout.nav` section; "/" only matches exactly. */
+function NavItem({ link }) {
+  if (isExternalHref(link.to)) {
+    return (
+      <a href={link.to} target="_blank" rel="noopener noreferrer">
+        {link.label}
+      </a>
+    );
+  }
+  return (
+    <NavLink to={link.to || '/'} end={link.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+      {link.label}
+    </NavLink>
+  );
+}
 
 export default function Header() {
   const [stuck, setStuck] = useState(false);
@@ -27,6 +38,7 @@ export default function Header() {
   const openMobileMenu = useUiStore((s) => s.openMobileMenu);
   const openCartDrawer = useUiStore((s) => s.openCartDrawer);
   const openSearch = useUiStore((s) => s.openSearch);
+  const nav = useSection('layout.nav');
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8);
@@ -38,6 +50,7 @@ export default function Header() {
     <>
       <AnnouncementBar />
       <header className={`site-header ${stuck ? 'stuck' : ''}`}>
+        <FestiveGarland />
         <div className="container">
           <nav className="nav">
             <button className="btn-icon burger" aria-label="Open menu" onClick={openMobileMenu}>
@@ -60,16 +73,12 @@ export default function Header() {
               </span>
             </Link>
             <div className="nav-links">
-              {NAV_LINKS_BEFORE.map((l) => (
-                <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => (isActive ? 'active' : '')}>
-                  {l.label}
-                </NavLink>
+              {nav.headerBefore.map((l, i) => (
+                <NavItem key={i} link={l} />
               ))}
               <ShopDropdown />
-              {NAV_LINKS_AFTER.map((l) => (
-                <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => (isActive ? 'active' : '')}>
-                  {l.label}
-                </NavLink>
+              {nav.headerAfter.map((l, i) => (
+                <NavItem key={i} link={l} />
               ))}
             </div>
             <NavSearch />
@@ -87,10 +96,10 @@ export default function Header() {
               </button>
               {isLoggedIn ? (
                 <Link className="acct-chip d-none-sm" to="/account" title="My account">
-                  <span className="avatar">{profile.name[0]}</span>
+                  <span className="avatar">{(profile?.name || '?')[0]}</span>
                   <span className="stack">
                     <span className="tiny muted">Hello,</span>
-                    <b>{profile.name.split(' ')[0]}</b>
+                    <b>{(profile?.name || '').split(' ')[0]}</b>
                   </span>
                 </Link>
               ) : (

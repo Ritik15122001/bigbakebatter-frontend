@@ -1,9 +1,21 @@
 import { api } from './api';
 import { ENDPOINTS } from './endpoints';
 
-/** Creates a Razorpay order server-side and returns { orderId, amount, currency, keyId }. */
-export async function createRazorpayOrder(amount) {
-  return api.post(ENDPOINTS.razorpayOrder, { amount });
+/**
+ * Prices the cart on the server (items, promo, delivery) without charging.
+ * items: [{ pid, name, weight, qty, isAddon, eggless, msg }] — never prices.
+ * Resolves to { lines, subtotal, discount, delivery, promoCode, total }.
+ */
+export async function quoteCart({ items, promoCode = '', email = '' }) {
+  return api.post(ENDPOINTS.quote, { items, promoCode: promoCode || '', email: email || '' });
+}
+
+/**
+ * Creates a Razorpay order server-side for the cart; the server computes the
+ * amount. Resolves to { orderId, amount (paise), currency, keyId, quote }.
+ */
+export async function createRazorpayOrder({ items, promoCode = '', email = '' }) {
+  return api.post(ENDPOINTS.razorpayOrder, { items, promoCode: promoCode || '', email: email || '' });
 }
 
 /**

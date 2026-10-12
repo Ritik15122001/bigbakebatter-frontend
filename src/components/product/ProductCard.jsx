@@ -3,7 +3,7 @@ import Icon from '../common/Icon';
 import Stars from '../common/Stars';
 import Pic from '../common/Pic';
 import PureVegMark from '../common/PureVegMark';
-import { weightsForProduct } from '../../data/products';
+import { weightsForProduct, isBox } from '../../data/products';
 import { money } from '../../utils/format';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { useCartStore } from '../../store/cartStore';
@@ -34,8 +34,9 @@ export default function ProductCard({ product, className = '' }) {
 
   const handleQuickAdd = (e) => {
     e.stopPropagation();
-    addItem(product, 0, 1, {});
-    pushToast({ title: 'Added to cart', subtitle: `${product.name} · 0.5 KG`, kind: 'ok' });
+    const line = addItem(product, 0, 1, {});
+    const label = isBox(product) ? '' : line?.weight || weights[0].w;
+    pushToast({ title: 'Added to cart', subtitle: label ? `${product.name} · ${label}` : product.name, kind: 'ok' });
     useUiStore.getState().openAddonsModal();
   };
 
@@ -54,7 +55,7 @@ export default function ProductCard({ product, className = '' }) {
       aria-label={product.name}
     >
       <div className="pcard-media">
-        <Pic src={product.img[0]} alt={product.name} ph={product.ph} />
+        <Pic src={product.img?.[0]} alt={product.name} ph={product.ph} />
         <div className="pcard-badges">
           {product.tag && <span className={`badge ${product.tag === 'Seasonal' ? 'gold' : ''}`}>{product.tag}</span>}
           {product.stock === 'Low stock' && <span className="badge warn">Only {product.qty} left</span>}

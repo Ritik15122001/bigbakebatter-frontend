@@ -4,28 +4,55 @@ import Icon from '../../components/common/Icon';
 import { useUiStore } from '../../store/uiStore';
 import { useContentStore } from '../../store/contentStore';
 import { telHref, formatPhone } from '../../utils/format';
+import { submitEnquiry } from '../../services/enquiryService';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useSection } from '../../hooks/useSection';
 
 export default function Contact() {
   const pushToast = useUiStore((s) => s.pushToast);
   const settings = useContentStore((s) => s.settings);
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const c = useSection('contact.page');
 
-  const handleSubmit = (e) => {
+  useDocumentTitle('Contact us');
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     if (!form.name.trim() || !form.email.includes('@') || !form.message.trim()) {
       pushToast({ title: 'Fill in all fields', kind: 'err' });
       return;
     }
-    setSent(true);
-    pushToast({ title: 'Message sent', subtitle: "We'll get back to you within a day.", kind: 'ok' });
+    // The enquiries API needs a phone number so the team can call back.
+    if (form.phone.replace(/\D/g, '').length < 6) {
+      pushToast({ title: 'Add your phone number', subtitle: 'We need it to get back to you quickly.', kind: 'err' });
+      return;
+    }
+    setSending(true);
+    try {
+      await submitEnquiry({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        occasion: 'General enquiry',
+        note: form.message.trim(),
+      });
+      setSent(true);
+      pushToast({ title: 'Message sent', subtitle: "We'll get back to you within a day.", kind: 'ok' });
+    } catch (err) {
+      pushToast({ title: 'Could not send your message', subtitle: err.message, kind: 'err' });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
     <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact' }]} />
-      <h1 className="display-md" style={{ marginBottom: 6 }}>Get in touch</h1>
-      <p className="lede" style={{ marginBottom: 32 }}>Questions about an order, a custom cake, or anything else — we're here.</p>
+      <h1 className="display-md" style={{ marginBottom: 6 }}>{c.title}</h1>
+      <p className="lede" style={{ marginBottom: 32 }}>{c.intro}</p>
 
       <div className="tab-split">
         <form className="card pad-6 contact-form" onSubmit={handleSubmit}>
@@ -35,7 +62,7 @@ export default function Contact() {
                 <Icon name="check" className="icon icon-lg" />
               </div>
               <h3>Thanks, {form.name.split(' ')[0]}!</h3>
-              <p className="muted">We've received your message and will reply soon.</p>
+              <p className="muted">{c.sentText}</p>
             </div>
           ) : (
             <div className="stack gap-5">
@@ -44,8 +71,8 @@ export default function Contact() {
                   <Icon name="msg" className="icon icon-md" />
                 </span>
                 <span>
-                  <h3 style={{ marginBottom: 2 }}>Send us a message</h3>
-                  <p className="tiny muted">We usually reply within a few hours.</p>
+                  <h3 style={{ marginBottom: 2 }}>{c.formTitle}</h3>
+                  <p className="tiny muted">{c.formSubtitle}</p>
                 </span>
               </div>
               <div className="form-grid two">
@@ -58,16 +85,16 @@ export default function Contact() {
                   <input className="input" type="email" placeholder="you@email.com" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </div>
                 <div className="field span2">
-                  <label>Phone (optional)</label>
-                  <input className="input" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                  <label>Phone</label>
+                  <input className="input" type="tel" placeholder="+91 98765 43210" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                 </div>
               </div>
               <div className="field">
                 <label>Message</label>
                 <textarea className="textarea" rows={5} placeholder="Tell us what you need — order help, a custom cake idea, anything." required value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
               </div>
-              <button className="btn btn-primary btn-block" type="submit">
-                Send message
+              <button className="btn btn-primary btn-block" type="submit" disabled={sending}>
+                {sending ? 'Sending…' : 'Send message'}
                 <Icon name="aright" className="icon icon-sm" />
               </button>
             </div>
@@ -75,7 +102,7 @@ export default function Contact() {
         </form>
 
         <div className="card pad-6">
-          <h3 style={{ marginBottom: 14 }}>Our bakehouse</h3>
+          <h3 style={{ marginBottom: 14 }}>{c.infoTitle}</h3>
           <div className="stack gap-3">
             <span className="row gap-3" style={{ alignItems: 'flex-start' }}>
               <Icon name="home" className="icon icon-sm" style={{ marginTop: 3 }} />
@@ -98,12 +125,12 @@ export default function Contact() {
             </span>
             <span className="row gap-3">
               <Icon name="clock" className="icon icon-sm" />
-              <span className="small">9 AM – 9 PM, all days</span>
+              <span className="small">{settings?.hours || c.hours}</span>
             </span>
           </div>
           <a className="btn btn-outline btn-sm" style={{ marginTop: 16 }} href={settings?.mapsLink} target="_blank" rel="noopener noreferrer">
             <Icon name="aupright" className="icon icon-sm" />
-            Get directions
+            {c.directionsLabel}
           </a>
         </div>
       </div>
@@ -116,7 +143,7 @@ export default function Contact() {
           referrerPolicy="strict-origin-when-cross-origin"
         />
       </div>
-      <p className="tiny muted" style={{ marginTop: 12 }}>We deliver same-day across Greater Noida West, Noida, Delhi and Ghaziabad — order before 2 PM.</p>
+      <p className="tiny muted" style={{ marginTop: 12 }}>{c.deliveryNote}</p>
     </div>
   );
 }

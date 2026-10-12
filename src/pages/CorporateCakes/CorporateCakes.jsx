@@ -3,39 +3,22 @@ import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
 import ProductCard from '../../components/product/ProductCard';
-import { IMG, QL } from '../../data/products';
 import { useProductStore } from '../../store/productStore';
 import { useUiStore } from '../../store/uiStore';
 import { useHeroSlider } from '../../hooks/useHeroSlider';
 import { submitEnquiry } from '../../services/enquiryService';
+import { useSection } from '../../hooks/useSection';
+import { fill } from '../../utils/fill';
 
-const HERO_IMAGES = [
-  { src: IMG + 'photo-1733119673501-20e57711ef84' + QL, alt: 'Office team celebrating with cake', ph: ['#5A3B27', '#2F1B10', '#7A5334'] },
-  { src: IMG + 'photo-1733119673475-c7a31c393d42' + QL, alt: 'Colleagues gathered around a birthday cake', ph: ['#5A3B27', '#2F1B10', '#7A5334'] },
-  { src: IMG + 'photo-1758520144658-c87be518b87e' + QL, alt: 'Office workers celebrating with cake and gifts', ph: ['#5A3B27', '#2F1B10', '#7A5334'] },
-];
-
-const PERKS = [
-  { icon: 'pkg', text: 'Bulk & recurring orders' },
-  { icon: 'gem', text: 'Branded & custom toppers' },
-  { icon: 'user', text: 'A dedicated account manager' },
-  { icon: 'news', text: 'GST invoicing on every order' },
-];
-
-const FEATURES = [
-  { icon: 'pkg', title: 'Bulk & recurring orders', text: 'From a dozen desk-side cupcakes to a 200-box festive hamper drop — scaled without compromising on freshness.' },
-  { icon: 'gem', title: 'Branded & custom toppers', text: 'Company logo toppers, branded packaging and personalised messaging for launches, milestones and client gifting.' },
-  { icon: 'user', title: 'A dedicated account manager', text: 'One point of contact for every order, quote and delivery — no re-explaining your requirement each time.' },
-  { icon: 'news', title: 'GST invoicing', text: 'Proper GST-compliant invoices for every order, so your finance team never has to chase paperwork.' },
-];
-
-const BUDGETS = ['Under ₹10,000', '₹10,000 – ₹25,000', '₹25,000 – ₹50,000', '₹50,000+'];
+const HERO_PH = ['#5A3B27', '#2F1B10', '#7A5334'];
 
 export default function CorporateCakes() {
   const products = useProductStore((s) => s.products);
   const pushToast = useUiStore((s) => s.pushToast);
   const corporateProducts = useMemo(() => products.filter((p) => p.corporate).slice(0, 8), [products]);
-  const { index: heroIdx, goTo: goToHero, setPaused: setHeroPaused } = useHeroSlider(HERO_IMAGES.length, 3500);
+  const c = useSection('corporate.page');
+  const heroImages = c.heroImages.filter((img) => img.image);
+  const { index: heroIdx, goTo: goToHero, setPaused: setHeroPaused } = useHeroSlider(heroImages.length, 3500);
 
   const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', quantity: '', date: '', budget: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -76,17 +59,17 @@ export default function CorporateCakes() {
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Corporate cakes' }]} />
 
       <div className="auth-wrap" style={{ marginBottom: 'var(--s-9)' }}>
-        <div className="auth-side" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
-          {HERO_IMAGES.map((img, i) => (
-            <div key={img.src} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
-              <Pic src={img.src} alt={img.alt} ph={img.ph} />
+        <div className="auth-side auth-side-mobile" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
+          {heroImages.map((img, i) => (
+            <div key={i} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
+              <Pic src={img.image} alt={img.alt} ph={HERO_PH} />
             </div>
           ))}
-          {HERO_IMAGES.length > 1 && (
+          {heroImages.length > 1 && (
             <div className="auth-side-dots" role="tablist" aria-label="Slides">
-              {HERO_IMAGES.map((img, i) => (
+              {heroImages.map((img, i) => (
                 <button
-                  key={img.src}
+                  key={i}
                   className={i === heroIdx ? 'on' : ''}
                   role="tab"
                   aria-label={`Slide ${i + 1}`}
@@ -98,15 +81,12 @@ export default function CorporateCakes() {
           )}
           <div className="ov">
             <div>
-              <span className="kicker kicker-script" style={{ color: 'var(--c-accent)' }}>For teams &amp; businesses</span>
-              <h1 className="display-md" style={{ color: '#fff', margin: '10px 0 8px' }}>Corporate cakes &amp; bulk gifting, done properly</h1>
-              <p style={{ color: 'rgba(255, 255, 255, 0.8)', maxWidth: '40ch' }}>
-                Office birthdays, festive hampers, launches and client thank-yous — ordered in bulk, branded, and
-                delivered across Delhi-NCR on your schedule.
-              </p>
+              <span className="kicker kicker-script" style={{ color: 'var(--c-accent)' }}>{c.kicker}</span>
+              <h1 className="display-md" style={{ color: '#fff', margin: '10px 0 8px' }}>{c.title}</h1>
+              <p style={{ color: 'rgba(255, 255, 255, 0.8)', maxWidth: '40ch' }}>{c.text}</p>
               <div className="perks">
-                {PERKS.map((p) => (
-                  <span key={p.text}>
+                {c.perks.map((p, i) => (
+                  <span key={i}>
                     <Icon name={p.icon} className="icon icon-sm" />
                     {p.text}
                   </span>
@@ -124,17 +104,14 @@ export default function CorporateCakes() {
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
               </div>
-              <h2 className="display-sm">Thanks, {form.name.split(' ')[0]}!</h2>
-              <p className="lede">
-                Your corporate enquiry has been sent. Our team will reach out with options and a quote within one
-                business day.
-              </p>
+              <h2 className="display-sm">{fill(c.thanksTitle, { name: form.name.split(' ')[0] })}</h2>
+              <p className="lede">{c.thanksText}</p>
             </div>
           ) : (
             <>
               <div className="auth-head">
-                <h1>Get a bulk quote</h1>
-                <p className="muted">Share a rough brief — we&rsquo;ll come back with pricing within one business day.</p>
+                <h1>{c.formTitle}</h1>
+                <p className="muted">{c.formText}</p>
               </div>
               <form onSubmit={handleSubmit} className="stack gap-4">
                 <div className="form-grid two">
@@ -165,8 +142,8 @@ export default function CorporateCakes() {
                   <div className="field span2">
                     <label>Budget range</label>
                     <div className="opt-row">
-                      {BUDGETS.map((b) => (
-                        <button type="button" key={b} className={`opt ${form.budget === b ? 'on' : ''}`} onClick={() => set({ budget: b })}>
+                      {c.budgets.map(({ label: b }, i) => (
+                        <button type="button" key={i} className={`opt ${form.budget === b ? 'on' : ''}`} onClick={() => set({ budget: b })}>
                           {b}
                         </button>
                       ))}
@@ -184,10 +161,10 @@ export default function CorporateCakes() {
                   </div>
                 </div>
                 <button className="btn btn-primary btn-block btn-lg" type="submit" disabled={submitting}>
-                  {submitting ? 'Sending…' : 'Send enquiry'}
+                  {submitting ? 'Sending…' : c.submitLabel}
                   <Icon name="aright" className="icon icon-sm" />
                 </button>
-                <p className="tiny muted text-center">No obligation — we reply with a quote, you decide after.</p>
+                <p className="tiny muted text-center">{c.formNote}</p>
               </form>
             </>
           )}
@@ -196,8 +173,8 @@ export default function CorporateCakes() {
 
       <div className="section-tight" style={{ paddingTop: 0 }}>
         <div className="steps corp-features">
-          {FEATURES.map((f) => (
-            <div className="step" key={f.title}>
+          {c.features.map((f, i) => (
+            <div className="step" key={i}>
               <span className="corp-feat-ico">
                 <Icon name={f.icon} className="icon icon-md" />
               </span>
@@ -212,9 +189,9 @@ export default function CorporateCakes() {
         <div className="section-tight" style={{ paddingTop: 0 }}>
           <div className="section-head">
             <div className="st">
-              <span className="kicker kicker-script">Popular for offices</span>
-              <h2 className="display-md">Built for sharing</h2>
-              <p className="lede">Boxes, jars and towers that travel well and split cleanly for a desk or a boardroom.</p>
+              <span className="kicker kicker-script">{c.productsKicker}</span>
+              <h2 className="display-md">{c.productsTitle}</h2>
+              <p className="lede">{c.productsText}</p>
             </div>
           </div>
           <div className="grid-products">

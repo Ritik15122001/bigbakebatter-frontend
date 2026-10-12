@@ -9,7 +9,8 @@ import { useUserStore } from '../../store/userStore';
 import { useProductStore } from '../../store/productStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { getMyEnquiries } from '../../services/enquiryService';
-import OrdersTab, { fmtDateTime, statusTone } from './OrdersTab';
+import OrdersTab from './OrdersTab';
+import { fmtDateTime } from './orderFormat';
 import TransactionsTab from './TransactionsTab';
 import ProfileTab from './ProfileTab';
 
@@ -217,4 +218,3 @@ export default function Account() {
   );
 }
 
-export { statusTone };

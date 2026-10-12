@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
 import BlogCard from '../../components/product/BlogCard';
 import SectionHead from '../../components/common/SectionHead';
 import Reveal from '../../components/common/Reveal';
+import { InlineLinks } from '../../components/common/RichText';
+import { useSection } from '../../hooks/useSection';
 import { useContentStore } from '../../store/contentStore';
 import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
@@ -24,6 +26,7 @@ export default function Article() {
   const settings = useContentStore((s) => s.settings);
   const profile = useUserStore((s) => s.profile);
   const pushToast = useUiStore((s) => s.pushToast);
+  const c = useSection('blog.article');
 
   const cached = blogs.find((b) => b.id === id && b.status === 'Published');
   const [post, setPost] = useState(cached || null);
@@ -55,9 +58,9 @@ export default function Article() {
   if (!post) {
     return (
       <div className="container section text-center">
-        <h1>Article not found</h1>
+        <h1>{c.notFoundTitle}</h1>
         <button className="btn btn-primary" onClick={() => navigate('/blog')}>
-          Back to blog
+          {c.notFoundButton}
         </button>
       </div>
     );
@@ -94,9 +97,9 @@ export default function Article() {
           <h1 className="display-md">{post.title}</h1>
           <p className="lede">{post.excerpt}</p>
           <div className="article-byline">
-            <span className="avatar">BB</span>
+            <span className="avatar">{c.authorInitials}</span>
             <span className="stack gap-1" style={{ textAlign: 'left' }}>
-              <b className="small">BigBakeBatter Kitchen</b>
+              <b className="small">{c.author}</b>
               <span className="article-meta-row">
                 <span>{new Date(post.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                 <span className="dot" />
@@ -124,13 +127,14 @@ export default function Article() {
           <p key={i}>{para}</p>
         ))}
 
-        <p>
-          If you have questions about a specific cake or occasion, our team is always happy to help — reach out
-          through the <Link to="/contact">contact page</Link> or start a <Link to="/custom">custom cake enquiry</Link>.
-        </p>
+        {c.closing && (
+          <p>
+            <InlineLinks text={c.closing} />
+          </p>
+        )}
 
         <div className="article-share">
-          <span className="small muted">Share this article</span>
+          <span className="small muted">{c.shareLabel}</span>
           <div className="row gap-2">
             <a
               className="btn-icon"
@@ -186,14 +190,14 @@ export default function Article() {
           {commentsLoaded && comments.length === 0 && (
             <div className="row gap-2 center muted small" style={{ padding: '8px 0' }}>
               <Icon name="msg" className="icon icon-sm" />
-              Be the first to share your thoughts on this article.
+              {c.commentsEmpty}
             </div>
           )}
 
           <div className="comment-list">
             {comments.map((c) => (
               <div className="comment-item" key={c.id}>
-                <span className="avatar">{c.name[0].toUpperCase()}</span>
+                <span className="avatar">{(c.name || '?')[0].toUpperCase()}</span>
                 <div>
                   <div className="row gap-2 center">
                     <b>{c.name}</b>
@@ -212,7 +216,7 @@ export default function Article() {
       {related.length > 0 && (
         <div style={{ marginTop: 'var(--s-9)', maxWidth: 1080, marginInline: 'auto' }}>
           <Reveal>
-            <SectionHead kicker="The journal" title="Keep reading" link={{ to: '/blog', label: 'All articles' }} />
+            <SectionHead kicker={c.relatedKicker} title={c.relatedTitle} link={{ to: '/blog', label: c.relatedLinkLabel }} />
           </Reveal>
           <Reveal className="blog-grid">
             {related.map((b) => (

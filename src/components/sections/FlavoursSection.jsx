@@ -3,16 +3,18 @@ import Reveal from '../common/Reveal';
 import SectionHead from '../common/SectionHead';
 import { useProductStore } from '../../store/productStore';
 import { money } from '../../utils/format';
+import { useSection } from '../../hooks/useSection';
 
 export default function FlavoursSection() {
   const navigate = useNavigate();
   const flavours = useProductStore((s) => s.flavours);
+  const c = useSection('home.flavours');
 
   return (
     <section className="section-tight">
       <div className="container">
         <Reveal>
-          <SectionHead kicker="Signature flavours" title="Pick a flavour, we'll do the rest" />
+          <SectionHead kicker={c.kicker} title={c.title} />
         </Reveal>
         <Reveal className="flav-grid">
           {flavours.map((f) => (

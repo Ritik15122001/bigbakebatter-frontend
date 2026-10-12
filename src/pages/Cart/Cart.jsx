@@ -8,9 +8,13 @@ import Reveal from '../../components/common/Reveal';
 import SectionHead from '../../components/common/SectionHead';
 import ProductGrid from '../../components/product/ProductGrid';
 import { money } from '../../utils/format';
+import { weightLabel } from '../../data/products';
 import { useCartStore } from '../../store/cartStore';
 import { useUiStore } from '../../store/uiStore';
 import { useProductStore } from '../../store/productStore';
+import { useUserStore } from '../../store/userStore';
+import { useCartQuote } from '../../hooks/useCartQuote';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 export default function Cart() {
   const navigate = useNavigate();
@@ -24,20 +28,27 @@ export default function Cart() {
   const applyPromo = useCartStore((s) => s.applyPromo);
   const clearPromo = useCartStore((s) => s.clearPromo);
   const promo = useCartStore((s) => s.promo);
-  const subtotal = useCartStore((s) => s.subtotal());
-  const discount = useCartStore((s) => s.discount());
-  const deliveryFee = useCartStore((s) => s.deliveryFee());
-  const total = useCartStore((s) => s.total());
+  const profileEmail = useUserStore((s) => s.profile?.email || '');
+  const { subtotal, discount, delivery: deliveryFee, total, amountToFreeDelivery, error: quoteError } = useCartQuote({ email: profileEmail });
   const pushToast = useUiStore((s) => s.pushToast);
 
   const [promoInput, setPromoInput] = useState('');
+  const [applying, setApplying] = useState(false);
   const suggestions = products.slice(0, 4);
 
-  const handleApplyPromo = () => {
-    if (!promoInput.trim()) return;
-    const ok = applyPromo(promoInput);
-    pushToast(ok ? { title: 'Promo applied', subtitle: '20% off your order', kind: 'ok' } : { title: 'Invalid promo code', kind: 'err' });
-    if (ok) setPromoInput('');
+  useDocumentTitle('Your cart');
+
+  const handleApplyPromo = async () => {
+    if (!promoInput.trim() || applying) return;
+    setApplying(true);
+    const res = await applyPromo(promoInput, profileEmail);
+    setApplying(false);
+    if (res.ok) {
+      setPromoInput('');
+      pushToast({ title: 'Promo applied', subtitle: `${res.code} · ${money(res.discount)} off your order`, kind: 'ok' });
+    } else {
+      pushToast({ title: 'Promo not applied', subtitle: res.message, kind: 'err' });
+    }
   };
 
   return (
@@ -58,7 +69,7 @@ export default function Cart() {
                 <div className="stack gap-1">
                   <b>{i.name}</b>
                   <span className="small muted">
-                    {i.weight}
+                    {weightLabel(i)}
                     {i.eggless ? ' · Eggless' : ''}
                     {i.msg ? ` · "${i.msg}"` : ''}
                   </span>
@@ -99,7 +110,7 @@ export default function Cart() {
                       </span>
                       <div className="stack gap-1">
                         <b className="small">{i.name}</b>
-                        <span className="tiny muted">{i.weight}</span>
+                        <span className="tiny muted">{weightLabel(i)}</span>
                         <button className="btn btn-outline btn-sm" style={{ marginTop: 6 }} onClick={() => moveToCart(i.key)}>
                           Move to cart
                         </button>
@@ -119,8 +130,9 @@ export default function Cart() {
                 placeholder="Promo code"
                 value={promoInput}
                 onChange={(e) => setPromoInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
               />
-              <button className="btn btn-outline" onClick={handleApplyPromo}>
+              <button className="btn btn-outline" onClick={handleApplyPromo} disabled={applying} aria-busy={applying}>
                 Apply
               </button>
             </div>
@@ -148,9 +160,14 @@ export default function Cart() {
               <span>Total</span>
               <span>{money(total)}</span>
             </div>
-            {subtotal < 1500 && (
+            {amountToFreeDelivery > 0 && (
               <p className="tiny muted" style={{ marginBottom: 14 }}>
-                Add {money(1500 - subtotal)} more for free delivery.
+                Add {money(amountToFreeDelivery)} more for free delivery.
+              </p>
+            )}
+            {quoteError && (
+              <p className="tiny" role="alert" style={{ marginBottom: 14, color: 'var(--c-error)' }}>
+                {quoteError}
               </p>
             )}
             <button className="btn btn-primary btn-block" onClick={() => navigate('/checkout')}>

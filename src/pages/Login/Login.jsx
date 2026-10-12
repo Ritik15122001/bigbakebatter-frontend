@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
-import { IMG, QL } from '../../data/products';
 import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
-
-const PERKS = ['Track orders in real time', 'Save addresses for faster checkout', 'Reorder favourites in one tap'];
+import { useSection } from '../../hooks/useSection';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,6 +13,7 @@ export default function Login() {
   const login = useUserStore((s) => s.login);
   const register = useUserStore((s) => s.register);
   const pushToast = useUiStore((s) => s.pushToast);
+  const c = useSection('login.page');
 
   const redirectTo = searchParams.get('redirect') || '/';
   const [mode, setMode] = useState(searchParams.get('mode') === 'signup' ? 'signup' : 'signin');
@@ -54,15 +53,15 @@ export default function Login() {
     <div className="container section">
       <div className="auth-wrap">
         <div className="auth-side">
-          <Pic src={IMG + 'photo-1578985545062-69928b1d9587' + QL} alt="Fresh cakes" ph={['#6B4A34', '#3E2519']} />
+          <Pic src={c.image} alt={c.imageAlt} ph={['#6B4A34', '#3E2519']} />
           <div className="ov">
             <div>
-              <h3 style={{ color: '#fff', marginBottom: 8 }}>Fresh cakes, delivered right</h3>
+              <h3 style={{ color: '#fff', marginBottom: 8 }}>{c.title}</h3>
               <div className="perks">
-                {PERKS.map((p) => (
-                  <span key={p}>
+                {c.perks.map((p, i) => (
+                  <span key={i}>
                     <Icon name="check" className="icon icon-sm" />
-                    {p}
+                    {p.text}
                   </span>
                 ))}
               </div>
@@ -88,8 +87,8 @@ export default function Login() {
                 Create account
               </button>
             </div>
-            <h1>{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1>
-            <p className="muted">{mode === 'signin' ? 'Sign in to track orders and checkout faster.' : 'Join to save addresses and track your orders.'}</p>
+            <h1>{mode === 'signin' ? c.signinTitle : c.signupTitle}</h1>
+            <p className="muted">{mode === 'signin' ? c.signinText : c.signupText}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="stack gap-4">

@@ -1,9 +1,16 @@
 import { api } from './api';
 import { ENDPOINTS } from './endpoints';
 import { withId, withIds } from './normalize';
+import { DEFAULT_SLOTS } from '../utils/delivery';
 
-export const SLOTS = ['10 AM – 12 PM', '12 PM – 2 PM', '2 PM – 4 PM', '4 PM – 6 PM', '6 PM – 8 PM'];
+/** Fallback slot list; the live list comes from settings.slots (see utils/delivery.js). */
+export const SLOTS = DEFAULT_SLOTS;
 
+/**
+ * payload: { customer, email, phone, addr, slot, deliver, msg, notes, pay, items, promoCode,
+ * razorpayOrderId, razorpayPaymentId, razorpaySignature } — no amounts; the server re-prices.
+ * Safe to retry with the same payload: the server is idempotent per payment id.
+ */
 export async function createOrder(payload) {
   return withId(await api.post(ENDPOINTS.orders, payload));
 }

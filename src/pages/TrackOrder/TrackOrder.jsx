@@ -1,46 +1,57 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import EmptyState from '../../components/common/EmptyState';
 import Icon from '../../components/common/Icon';
 import { money } from '../../utils/format';
 import { useOrderStore } from '../../store/orderStore';
+import { useUserStore } from '../../store/userStore';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useSection } from '../../hooks/useSection';
 
+// Order statuses in timeline order; each step's wording comes from the `track.page` section (same order).
 const STEPS = ['New', 'Baking', 'Out for delivery', 'Delivered'];
-const STEP_LABEL = {
-  New: 'Order placed',
-  Baking: 'In the kitchen',
-  'Out for delivery': 'Out for delivery',
-  Delivered: 'Delivered',
-};
-const STEP_TEXT = {
-  New: 'We have received your order and it is queued for baking.',
-  Baking: 'Your cake is being freshly baked and decorated.',
-  'Out for delivery': 'Your rider has picked up the order and is on the way.',
-  Delivered: 'Delivered — enjoy!',
-};
 
 export default function TrackOrder() {
   const [searchParams] = useSearchParams();
   const trackByCode = useOrderStore((s) => s.trackByCode);
+  const fetchMyOrder = useOrderStore((s) => s.fetchMyOrder);
+  const isLoggedIn = useUserStore((s) => s.isLoggedIn);
+  const authChecked = useUserStore((s) => s.authChecked);
   const [query, setQuery] = useState(searchParams.get('order') || '');
   const [order, setOrder] = useState(null);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const autoRan = useRef(false);
+  const copy = useSection('track.page');
 
-  const runSearch = (code) => {
-    if (!code.trim()) return;
+  useDocumentTitle('Track your order');
+
+  const runSearch = async (raw) => {
+    let code = (raw || '').trim().toUpperCase();
+    if (!code) return;
+    if (!code.startsWith('#')) code = `#${code}`;
     setLoading(true);
     setSearched(true);
-    trackByCode(code.trim())
-      .then(setOrder)
-      .finally(() => setLoading(false));
+    try {
+      // The public endpoint only returns status/slot/items; the owner gets full detail.
+      let found = isLoggedIn ? await fetchMyOrder(code) : null;
+      if (!found) found = await trackByCode(code);
+      setOrder(found);
+    } catch {
+      setOrder(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
+    // Wait for the session check so a signed-in owner gets the full order view.
+    if (autoRan.current || !authChecked) return;
+    autoRan.current = true;
     if (searchParams.get('order')) runSearch(searchParams.get('order'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authChecked]);
 
   const stepIndex = order ? (order.status === 'Cancelled' ? -1 : STEPS.indexOf(order.status)) : -1;
 
@@ -52,24 +63,24 @@ export default function TrackOrder() {
   return (
     <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Track order' }]} />
-      <h1 className="display-md" style={{ marginBottom: 8 }}>Track your order</h1>
-      <p className="lede" style={{ marginBottom: 24 }}>Enter your order ID to see live status.</p>
+      <h1 className="display-md" style={{ marginBottom: 8 }}>{copy.title}</h1>
+      <p className="lede" style={{ marginBottom: 24 }}>{copy.intro}</p>
 
       <form className="row gap-3" style={{ maxWidth: 460, marginBottom: 32 }} onSubmit={handleSearch}>
         <input
           className="input"
-          placeholder="e.g. #BB1048"
+          placeholder={copy.placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button className="btn btn-primary" type="submit" disabled={loading}>
           <Icon name="search" className="icon icon-sm" />
-          {loading ? 'Searching…' : 'Track'}
+          {loading ? 'Searching…' : copy.buttonLabel}
         </button>
       </form>
 
       {searched && !loading && !order && (
-        <EmptyState icon="search" title="Order not found" text="Double check the order ID and try again." />
+        <EmptyState icon="search" title={copy.notFoundTitle} text={copy.notFoundText} />
       )}
 
       {order && (
@@ -78,7 +89,9 @@ export default function TrackOrder() {
             <div className="row between center" style={{ marginBottom: 20 }}>
               <div>
                 <b style={{ fontSize: '1.2rem' }}>{order.code}</b>
-                <p className="small muted">Placed {new Date(order.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</p>
+                {order.createdAt && (
+                  <p className="small muted">Placed {new Date(order.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</p>
+                )}
               </div>
               <span className={`badge ${order.status === 'Delivered' ? 'success' : order.status === 'Cancelled' ? 'err' : 'warn'}`}>
                 {order.status}
@@ -109,8 +122,8 @@ export default function TrackOrder() {
                     <span className="tl-dot">
                       <Icon name={done ? 'check' : current ? 'clock' : 'cal'} className="icon icon-sm" />
                     </span>
-                    <h4>{STEP_LABEL[s]}</h4>
-                    <p>{STEP_TEXT[s]}</p>
+                    <h4>{copy.steps[i]?.label || s}</h4>
+                    <p>{copy.steps[i]?.text}</p>
                   </div>
                 );
               })}
@@ -119,30 +132,42 @@ export default function TrackOrder() {
                   <span className="tl-dot" style={{ background: 'var(--c-error)', borderColor: 'var(--c-error)' }}>
                     <Icon name="x" className="icon icon-sm" />
                   </span>
-                  <h4>Order cancelled</h4>
+                  <h4>{copy.cancelledLabel}</h4>
                 </div>
               )}
             </div>
           </div>
 
           <aside className="card pad-6">
-            <h3 style={{ marginBottom: 14 }}>Delivery details</h3>
+            <h3 style={{ marginBottom: 14 }}>{copy.detailsTitle}</h3>
             <div className="sum-row">
               <span>Deliver by</span>
-              <span>{order.deliver}</span>
+              <span>{order.deliver || '—'}</span>
             </div>
             <div className="sum-row">
               <span>Slot</span>
-              <span>{order.slot}</span>
+              <span>{order.slot || '—'}</span>
             </div>
-            <div className="sum-row">
-              <span>Address</span>
-              <span style={{ textAlign: 'right', maxWidth: '60%' }}>{order.addr}</span>
-            </div>
-            <div className="sum-row total">
-              <span>Amount</span>
-              <span>{money(order.amount)}</span>
-            </div>
+            {order.addr && (
+              <div className="sum-row">
+                <span>Address</span>
+                <span style={{ textAlign: 'right', maxWidth: '60%' }}>{order.addr}</span>
+              </div>
+            )}
+            {(order.items || []).map((it, i) => (
+              <div className="sum-row" key={i}>
+                <span>
+                  {it.name} × {it.qty}
+                </span>
+                <span className="muted">{it.weight || ''}</span>
+              </div>
+            ))}
+            {typeof order.amount === 'number' && (
+              <div className="sum-row total">
+                <span>Amount</span>
+                <span>{money(order.amount)}</span>
+              </div>
+            )}
           </aside>
         </div>
       )}

@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon';
 import PureVegMark from '../common/PureVegMark';
+import SmartLink from '../common/SmartLink';
 import { useProductStore } from '../../store/productStore';
 import { useContentStore } from '../../store/contentStore';
 import { formatPhone, telHref } from '../../utils/format';
+import { fill } from '../../utils/fill';
+import { useSection } from '../../hooks/useSection';
 
 export default function Footer() {
   const categories = useProductStore((s) => s.categories);
   const settings = useContentStore((s) => s.settings);
   const phone = settings?.phones?.[0];
+  const c = useSection('layout.footer');
 
   return (
     <footer className="site-footer">
@@ -31,10 +35,7 @@ export default function Footer() {
                 </span>
               </span>
             </Link>
-            <p>
-              Delhi-NCR's homemade cake specialists since {settings?.since || 2017} — design-led birthday cakes,
-              muffins and more, baked hot-n-fresh and delivered with 100% freshness intact.
-            </p>
+            <p>{fill(c.blurb, { since: settings?.since || 2017 })}</p>
             <div className="stack gap-2" style={{ marginTop: 14 }}>
               {phone && (
                 <a className="row gap-2 center small" style={{ whiteSpace: 'nowrap' }} href={telHref(phone)}>
@@ -44,7 +45,7 @@ export default function Footer() {
               )}
               <span className="row gap-2 small" style={{ alignItems: 'flex-start' }}>
                 <Icon name="home" className="icon icon-sm" style={{ marginTop: 2 }} />
-                <span>Bisrakh Jalalpur, Greater Noida West, UP 201306</span>
+                <span>{c.address}</span>
               </span>
             </div>
             <div className="socials" style={{ marginTop: 20 }}>
@@ -60,38 +61,37 @@ export default function Footer() {
             </div>
           </div>
           <div>
-            <h4>Shop</h4>
+            <h4>{c.shopHeading}</h4>
             {categories.filter((c) => c.active).slice(0, 5).map((c) => (
               <Link key={c.name} to={`/shop?category=${encodeURIComponent(c.name)}`}>
                 {c.name}
               </Link>
             ))}
-            <Link to="/shop">All cakes</Link>
+            <Link to="/shop">{c.shopAllLabel}</Link>
           </div>
           <div>
-            <h4>Company</h4>
-            <Link to="/about">About us</Link>
-            <Link to="/blog">Blog</Link>
-            <Link to="/custom">Custom cakes</Link>
-            <Link to="/corporate-cakes">Corporate cakes</Link>
-            <Link to="/contact">Contact</Link>
-            <Link to="/faq">FAQ</Link>
+            <h4>{c.companyHeading}</h4>
+            {c.companyLinks.map((l, i) => (
+              <SmartLink key={i} to={l.to}>
+                {l.label}
+              </SmartLink>
+            ))}
           </div>
           <div>
-            <h4>Help</h4>
-            <Link to="/track">Track your order</Link>
-            <Link to="/orders">My orders</Link>
-            <Link to="/privacy">Privacy policy</Link>
-            <Link to="/terms">Terms &amp; conditions</Link>
+            <h4>{c.helpHeading}</h4>
+            {c.helpLinks.map((l, i) => (
+              <SmartLink key={i} to={l.to}>
+                {l.label}
+              </SmartLink>
+            ))}
           </div>
         </div>
         <div className="foot-bottom">
-          <span>© 2026 BigBakeBatter. All rights reserved.</span>
+          <span>{c.copyright}</span>
           <div className="pay-marks">
-            <span>UPI</span>
-            <span>VISA</span>
-            <span>Mastercard</span>
-            <span>Net Banking</span>
+            {c.paymentMarks.map((m, i) => (
+              <span key={i}>{m.label}</span>
+            ))}
           </div>
         </div>
       </div>

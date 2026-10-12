@@ -29,6 +29,7 @@ import ComingSoon from './pages/ComingSoon';
 import { useUiStore } from './store/uiStore';
 import { useProductStore } from './store/productStore';
 import { useContentStore } from './store/contentStore';
+import FestiveRoot from './festive/FestiveRoot';
 import { useUserStore } from './store/userStore';
 
 function ScrollToTop() {
@@ -74,6 +75,7 @@ export default function App() {
         Skip to content
       </a>
       <ScrollToTop />
+      <FestiveRoot />
       <Header />
       <main id="main">
         <Routes>
@@ -97,7 +99,7 @@ export default function App() {
           <Route path="/faq" element={<FAQ />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
-          <Route path="*" element={<ComingSoon title="Page not found" />} />
+          <Route path="*" element={<ComingSoon />} />
         </Routes>
       </main>
       <Footer />

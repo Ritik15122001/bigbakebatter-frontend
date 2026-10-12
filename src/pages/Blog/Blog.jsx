@@ -6,11 +6,13 @@ import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
 import { useContentStore } from '../../store/contentStore';
 import { fmtDateShort } from '../../utils/format';
+import { useSection } from '../../hooks/useSection';
 
 const PAGE_SIZE = 6;
 
 export default function Blog() {
   const blogs = useContentStore((s) => s.blogs);
+  const c = useSection('blog.page');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [cat, setCat] = useState('all');
   const published = useMemo(() => blogs.filter((b) => b.status === 'Published'), [blogs]);
@@ -28,13 +30,13 @@ export default function Blog() {
   return (
     <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Blog' }]} />
-      <span className="kicker kicker-script">Our journal</span>
-      <h1 className="display-md" style={{ margin: '6px 0' }}>Cake notes &amp; kitchen stories</h1>
-      <p className="lede" style={{ marginBottom: 24 }}>Baking guides, behind-the-scenes and everything cake care.</p>
+      <span className="kicker kicker-script">{c.kicker}</span>
+      <h1 className="display-md" style={{ margin: '6px 0' }}>{c.title}</h1>
+      <p className="lede" style={{ marginBottom: 24 }}>{c.intro}</p>
 
       {categories.length > 1 && (
         <div className="opt-row" style={{ marginBottom: 36 }}>
-          <button className={`opt ${cat === 'all' ? 'on' : ''}`} onClick={() => changeCat('all')}>All posts</button>
+          <button className={`opt ${cat === 'all' ? 'on' : ''}`} onClick={() => changeCat('all')}>{c.allLabel}</button>
           {categories.map((c) => (
             <button key={c} className={`opt ${cat === c ? 'on' : ''}`} onClick={() => changeCat(c)}>{c}</button>
           ))}
@@ -65,7 +67,7 @@ export default function Blog() {
               )}
             </div>
             <span className="btn btn-dark btn-sm" style={{ alignSelf: 'flex-start', marginTop: 6 }}>
-              Read article
+              {c.readLabel}
               <Icon name="aright" className="icon icon-sm" />
             </span>
           </div>
@@ -81,13 +83,13 @@ export default function Blog() {
       )}
 
       {!lead && (
-        <p className="muted" style={{ padding: '40px 0' }}>No posts in this category yet.</p>
+        <p className="muted" style={{ padding: '40px 0' }}>{c.emptyText}</p>
       )}
 
       {hasMore && (
         <div className="text-center" style={{ marginTop: 'var(--s-7)' }}>
           <button className="btn btn-outline" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-            Load More Blogs
+            {c.loadMoreLabel}
           </button>
         </div>
       )}

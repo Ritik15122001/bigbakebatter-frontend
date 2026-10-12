@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import Modal from '../common/Modal';
 import Icon from '../common/Icon';
-import { SLOTS } from '../../store/orderStore';
 import { useContentStore } from '../../store/contentStore';
 import { telHref } from '../../utils/format';
+import { deliverySlots, isDateAvailable, isSlotAvailable } from '../../utils/delivery';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -19,8 +19,11 @@ function buildDays(monthDate) {
 }
 
 export default function DeliveryCalendarModal({ open, onClose, date, slot, onPick }) {
-  const phone = useContentStore((s) => s.settings?.phones?.[0]);
-  const today = new Date();
+  const settings = useContentStore((s) => s.settings);
+  const phone = settings?.phones?.[0];
+  const slots = deliverySlots(settings);
+  const now = new Date();
+  const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   const [monthDate, setMonthDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [pickedDate, setPickedDate] = useState(date);
@@ -36,7 +39,11 @@ export default function DeliveryCalendarModal({ open, onClose, date, slot, onPic
       kicker="Delivery"
       title="Choose date & slot"
       foot={
-        <button className="btn btn-primary btn-block" disabled={!pickedDate || !pickedSlot} onClick={() => onPick(pickedDate, pickedSlot)}>
+        <button
+          className="btn btn-primary btn-block"
+          disabled={!pickedDate || !pickedSlot || !isSlotAvailable(pickedDate, pickedSlot, settings, now)}
+          onClick={() => onPick(pickedDate, pickedSlot)}
+        >
           Confirm delivery slot
         </button>
       }
@@ -57,7 +64,8 @@ export default function DeliveryCalendarModal({ open, onClose, date, slot, onPic
           ))}
           {days.map((d, i) => {
             if (!d) return <span key={i} />;
-            const isPast = d < today;
+            // Past days, and today once the same-day cut-off or last slot has passed.
+            const isPast = !isDateAvailable(d, settings, now);
             const isToday = d.getTime() === today.getTime();
             const isOn = pickedDate && d.getTime() === new Date(pickedDate).setHours(0, 0, 0, 0);
             return (
@@ -65,7 +73,10 @@ export default function DeliveryCalendarModal({ open, onClose, date, slot, onPic
                 key={i}
                 className={`cal-day ${isOn ? 'on' : ''} ${isToday ? 'today' : ''}`}
                 disabled={isPast}
-                onClick={() => setPickedDate(d)}
+                onClick={() => {
+                  setPickedDate(d);
+                  if (pickedSlot && !isSlotAvailable(d, pickedSlot, settings, now)) setPickedSlot(null);
+                }}
               >
                 {d.getDate()}
               </button>
@@ -77,11 +88,20 @@ export default function DeliveryCalendarModal({ open, onClose, date, slot, onPic
       <div className="field" style={{ marginTop: 20 }}>
         <label>Delivery slot</label>
         <div className="opt-row">
-          {SLOTS.map((s) => (
-            <button key={s} className={`opt ${pickedSlot === s ? 'on' : ''}`} onClick={() => setPickedSlot(s)}>
-              {s}
-            </button>
-          ))}
+          {slots.map((s) => {
+            const unavailable = !!pickedDate && !isSlotAvailable(pickedDate, s, settings, now);
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`opt ${pickedSlot === s && !unavailable ? 'on' : ''}`}
+                disabled={unavailable}
+                onClick={() => setPickedSlot(s)}
+              >
+                {s}
+              </button>
+            );
+          })}
         </div>
       </div>
 

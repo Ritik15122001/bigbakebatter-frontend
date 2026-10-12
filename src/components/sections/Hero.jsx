@@ -1,19 +1,16 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../common/Icon';
 import Pic from '../common/Pic';
 import { useHeroSlider } from '../../hooks/useHeroSlider';
 
-export default function Hero({ banners }) {
+export default function Hero({ banners: bannersProp }) {
+  const banners = Array.isArray(bannersProp) ? bannersProp.filter(Boolean) : [];
   const { index, goTo, next, prev, setPaused } = useHeroSlider(banners.length, 6000);
-  const shellRef = useRef(null);
-  const active = banners[index];
 
   return (
     <section className="hero">
       <div
         className="hero-shell"
-        ref={shellRef}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -36,10 +33,16 @@ export default function Hero({ banners }) {
                   </div>
                 )}
               </div>
-              <div className="hero-promo">
-                <span className="big">{b.badge[0]}</span>
-                <span className="sm">{b.badge[1]}</span>
-              </div>
+              {(() => {
+                const [big, sm] = Array.isArray(b.badge) ? b.badge : [];
+                if (!big && !sm) return null;
+                return (
+                  <div className="hero-promo">
+                    {big && <span className="big">{big}</span>}
+                    {sm && <span className="sm">{sm}</span>}
+                  </div>
+                );
+              })()}
             </div>
           ))}
         </div>
