@@ -56,6 +56,13 @@ export default function ProductDetail() {
   const [tab, setTab] = useState(TABS[0].id);
   const copy = useSection('product.page');
   const siteReviews = useContentStore((s) => s.reviews);
+  // Reviews tied to this cake (admin → Reviews → cake) come first; general ones fill the rest.
+  const productReviews = useMemo(() => {
+    const pid = product?.id;
+    const own = siteReviews.filter((r) => r.product && r.product === pid);
+    const general = siteReviews.filter((r) => !r.product);
+    return [...own, ...general].slice(0, Math.max(2, own.length));
+  }, [siteReviews, product?.id]);
 
   const related = useMemo(
     () => (product ? products.filter((p) => p.cat === product.cat && p.id !== product.id).slice(0, 4) : []),
@@ -251,7 +258,7 @@ export default function ProductDetail() {
           <div style={{ paddingTop: 24 }} className="tab-split">
             {/* Real customer reviews (admin → Reviews), same card markup the placeholder used. */}
             <div className="review-grid">
-              {siteReviews.slice(0, 2).map((r, i) => (
+              {productReviews.map((r, i) => (
                 <div className="review" key={r.id || i}>
                   <p className="quote">{r.text}</p>
                   <div className="who">

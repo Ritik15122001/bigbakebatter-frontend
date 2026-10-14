@@ -55,7 +55,16 @@ export const useUserStore = create((set) => ({
     return user;
   },
 
-  changePassword: (currentPassword, newPassword) => changePassword(currentPassword, newPassword),
+  // The server signs out other sessions on a password change and returns a
+  // fresh token for this one — keep using it so this tab stays signed in.
+  changePassword: async (currentPassword, newPassword) => {
+    const data = await changePassword(currentPassword, newPassword);
+    if (data?.token) {
+      localStorage.setItem(STORAGE_KEY, data.token);
+      setAuthToken(data.token);
+    }
+    return data;
+  },
 
   addAddress: async (payload) => {
     const user = await addAddress(payload);
