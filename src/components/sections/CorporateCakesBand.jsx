@@ -12,7 +12,7 @@ export default function CorporateCakesBand() {
       <div className="container">
         <Reveal className="band">
           <div className="band-media">
-            <Pic src={c.image} alt={c.imageAlt} ph={['#5A3B27', '#2F1B10', '#7A5334']} />
+            <Pic src={c.image} alt={c.imageAlt} ph={['#5A3B27', '#2F1B10', '#7A5334']} sizes="(max-width: 1023px) 100vw, 50vw"/>
           </div>
           <div className="band-copy">
             <span className="kicker kicker-script" style={{ color: 'var(--c-accent)' }}>

@@ -45,7 +45,7 @@ export default function FestiveBanner() {
           </div>
           <div className="festive-banner-art">
             {image ? (
-              <Pic src={image} alt={headline || 'Festive offer'} ph={['#5c1a10', '#2a0b06']} />
+              <Pic src={image} alt={headline || 'Festive offer'} ph={['#5c1a10', '#2a0b06']} sizes="100vw"/>
             ) : (
               <svg className="festive-rangoli" viewBox="0 0 200 200" aria-hidden="true">
                 {Array.from({ length: 12 }, (_, i) => (

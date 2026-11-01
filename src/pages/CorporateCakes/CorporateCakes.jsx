@@ -64,7 +64,7 @@ export default function CorporateCakes() {
         <div className="auth-side auth-side-mobile" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} {...heroSwipe}>
           {heroImages.map((img, i) => (
             <div key={i} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
-              <Pic src={img.image} alt={img.alt} ph={HERO_PH} />
+              <Pic src={img.image} alt={img.alt} ph={HERO_PH} sizes="100vw"/>
             </div>
           ))}
           {heroImages.length > 1 && (

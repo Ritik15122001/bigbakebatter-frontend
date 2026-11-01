@@ -19,7 +19,7 @@ export default function Hero({ banners: bannersProp }) {
           {banners.map((b, i) => (
             <div key={b.id} className={`hero-slide ${i === index ? 'on' : ''}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${banners.length}`}>
               <div className="hero-bg">
-                <Pic src={b.img} alt={b.headline} ph={b.ph} priority={i === index} />
+                <Pic src={b.img} alt={b.headline} ph={b.ph} priority={i === index} sizes="100vw" />
               </div>
               <div className="hero-copy">
                 <span className="kicker kicker-script">{b.kicker}</span>

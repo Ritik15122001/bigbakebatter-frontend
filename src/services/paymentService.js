@@ -6,16 +6,16 @@ import { ENDPOINTS } from './endpoints';
  * items: [{ pid, name, weight, qty, isAddon, eggless, msg }] — never prices.
  * Resolves to { lines, subtotal, discount, delivery, promoCode, total }.
  */
-export async function quoteCart({ items, promoCode = '', email = '' }) {
-  return api.post(ENDPOINTS.quote, { items, promoCode: promoCode || '', email: email || '' });
+export async function quoteCart({ items, promoCode = '', email = '', pincode = '' }) {
+  return api.post(ENDPOINTS.quote, { items, promoCode: promoCode || '', email: email || '', pincode: pincode || '' });
 }
 
 /**
  * Creates a Razorpay order server-side for the cart; the server computes the
  * amount. Resolves to { orderId, amount (paise), currency, keyId, quote }.
  */
-export async function createRazorpayOrder({ items, promoCode = '', email = '' }) {
-  return api.post(ENDPOINTS.razorpayOrder, { items, promoCode: promoCode || '', email: email || '' });
+export async function createRazorpayOrder({ items, promoCode = '', email = '', pincode = '' }) {
+  return api.post(ENDPOINTS.razorpayOrder, { items, promoCode: promoCode || '', email: email || '', pincode: pincode || '' });
 }
 
 /**

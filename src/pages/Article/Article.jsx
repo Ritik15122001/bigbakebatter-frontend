@@ -120,7 +120,7 @@ export default function Article() {
         </div>
 
         <div className="article-hero">
-          <Pic src={post.img} alt={post.title} ph={post.ph} />
+          <Pic src={post.img} alt={post.title} ph={post.ph} sizes="100vw"/>
         </div>
 
         {paragraphs.map((para, i) => (

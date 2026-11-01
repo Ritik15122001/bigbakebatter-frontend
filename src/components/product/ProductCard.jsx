@@ -55,7 +55,7 @@ export default function ProductCard({ product, className = '' }) {
       aria-label={product.name}
     >
       <div className="pcard-media">
-        <Pic src={product.img?.[0]} alt={product.name} ph={product.ph} />
+        <Pic src={product.img?.[0]} alt={product.name} ph={product.ph} sizes="(max-width: 719px) 45vw, 300px"/>
         <div className="pcard-badges">
           {product.tag && <span className={`badge ${product.tag === 'Seasonal' ? 'gold' : ''}`}>{product.tag}</span>}
           {product.stock === 'Low stock' && <span className="badge warn">Only {product.qty} left</span>}

@@ -11,7 +11,7 @@ const QUOTE_DEBOUNCE_MS = 350;
  * are always on screen and only ever corrected, never blanked, by the server.
  * Pass `enabled: false` to stop fetching (e.g. while the cart drawer is closed).
  */
-export function useCartQuote({ email = '', enabled = true } = {}) {
+export function useCartQuote({ email = '', pincode = '', enabled = true } = {}) {
   const items = useCartStore((s) => s.items);
   const promo = useCartStore((s) => s.promo);
   const quote = useCartStore((s) => s.quote);
@@ -21,14 +21,15 @@ export function useCartQuote({ email = '', enabled = true } = {}) {
   const settings = useContentStore((s) => s.settings);
 
   const cleanEmail = /^\S+@\S+\.\S+$/.test((email || '').trim()) ? email.trim() : '';
-  const sig = quoteSignature(items, promo?.code, cleanEmail);
+  const cleanPincode = /^\d{6}$/.test((pincode || '').trim()) ? pincode.trim() : '';
+  const sig = quoteSignature(items, promo?.code, cleanEmail, cleanPincode);
   const hasItems = items.length > 0;
 
   useEffect(() => {
     if (!enabled || !hasItems) return undefined;
-    const t = setTimeout(() => refreshQuote(cleanEmail), QUOTE_DEBOUNCE_MS);
+    const t = setTimeout(() => refreshQuote(cleanEmail, cleanPincode), QUOTE_DEBOUNCE_MS);
     return () => clearTimeout(t);
-  }, [enabled, hasItems, sig, cleanEmail, refreshQuote]);
+  }, [enabled, hasItems, sig, cleanEmail, cleanPincode, refreshQuote]);
 
   const fresh = !!quote && quoteSig === sig;
   const totals = fresh

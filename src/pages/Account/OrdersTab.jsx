@@ -86,7 +86,7 @@ export default function OrdersTab({ orders, loaded }) {
               <span className="oc-thumbs">
                 {shown.map((it, i) => (
                   <span className="oc-thumb" key={`${it.name}-${i}`}>
-                    <Pic src={imgFor(it)} alt={it.name} ph={phFor(it)} />
+                    <Pic src={imgFor(it)} alt={it.name} ph={phFor(it)} sizes="(max-width: 719px) 40vw, 120px"/>
                     {i === shown.length - 1 && extra > 0 && <span className="more">+{extra}</span>}
                   </span>
                 ))}

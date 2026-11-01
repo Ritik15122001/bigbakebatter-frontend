@@ -121,12 +121,12 @@ export default function ProductDetail() {
       <div className="pdp">
         <div className="gallery">
           <div className="gal-main">
-            <Pic src={images[activeImg]} alt={product.name} ph={product.ph} priority />
+            <Pic src={images[activeImg]} alt={product.name} ph={product.ph} priority sizes="(max-width: 1023px) 92vw, 45vw" />
           </div>
           <div className="gal-thumbs">
             {images.map((src, i) => (
               <button key={src} className={i === activeImg ? 'on' : ''} onClick={() => setActiveImg(i)} aria-label={`Photo ${i + 1}`}>
-                <Pic src={src} alt="" ph={product.ph} />
+                <Pic src={src} alt="" ph={product.ph} sizes="72px" />
               </button>
             ))}
           </div>

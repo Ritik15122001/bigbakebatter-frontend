@@ -12,9 +12,7 @@ import { useContentStore } from '../../store/contentStore';
 import { createRazorpayOrder, openRazorpayCheckout } from '../../services/paymentService';
 import { useCartQuote } from '../../hooks/useCartQuote';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { useServiceArea } from '../../hooks/useServiceArea';
 import { deliverySlots, isSlotAvailable } from '../../utils/delivery';
-import { SERVICE_RADIUS_KM } from '../../utils/serviceArea';
 
 const PAY_OPTS = [
   { key: 'upi', label: 'UPI', value: 'UPI', sub: 'Google Pay, PhonePe, Paytm & more', icon: 'phone' },
@@ -31,6 +29,8 @@ export default function Checkout() {
   const placeOrder = useOrderStore((s) => s.placeOrder);
   const checkoutDefaults = useOrderStore((s) => s.checkout);
   const profile = useUserStore((s) => s.profile);
+  const isLoggedIn = useUserStore((s) => s.isLoggedIn);
+  const authChecked = useUserStore((s) => s.authChecked);
   const settings = useContentStore((s) => s.settings);
   const pushToast = useUiStore((s) => s.pushToast);
 
@@ -38,6 +38,7 @@ export default function Checkout() {
   const [email, setEmail] = useState(profile?.email || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [addr, setAddr] = useState(profile?.addr || '');
+  const [pincode, setPincode] = useState('');
   // Date & slot picked on the product page carry over, if still bookable.
   const [date, setDate] = useState(() => {
     const d = checkoutDefaults?.date;
@@ -55,9 +56,8 @@ export default function Checkout() {
   // Set when Razorpay took the money but saving the order failed: { payload, paymentId, message }.
   const [failure, setFailure] = useState(null);
   const orderPlacedRef = useRef(false);
-  const { subtotal, discount, delivery: deliveryFee, total, email: quoteEmail, error: quoteError } = useCartQuote({ email });
+  const { subtotal, discount, delivery: deliveryFee, total, email: quoteEmail, error: quoteError } = useCartQuote({ email, pincode });
   const businessPhone = settings?.phones?.[0];
-  const serviceArea = useServiceArea();
 
   useDocumentTitle('Checkout');
 
@@ -65,59 +65,15 @@ export default function Checkout() {
     if (items.length === 0 && !orderPlacedRef.current) navigate('/cart', { replace: true });
   }, [items.length, navigate]);
 
-  if (items.length === 0) {
+  useEffect(() => {
+    if (authChecked && !isLoggedIn) navigate('/login?redirect=/checkout', { replace: true });
+  }, [authChecked, isLoggedIn, navigate]);
+
+  if (items.length === 0 || !authChecked || !isLoggedIn) {
     return null;
   }
 
-  if (serviceArea.status !== 'in') {
-    return (
-      <div className="container section">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cart', to: '/cart' }, { label: 'Checkout' }]} />
-        <h1 className="display-md" style={{ marginBottom: 24 }}>Checkout</h1>
-        <div className="card pad-5" role="alert" style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
-          <Icon name={serviceArea.status === 'checking' ? 'pin' : 'alert'} className="icon icon-lg" style={{ margin: '0 auto 12px', color: 'var(--c-gold)' }} />
-          {serviceArea.status === 'checking' && (
-            <>
-              <h3>Checking delivery availability…</h3>
-              <p className="muted" style={{ marginTop: 8 }}>Please allow location access so we can confirm we deliver to you.</p>
-            </>
-          )}
-          {serviceArea.status === 'out' && (
-            <>
-              <h3>Sorry, we don't deliver here yet</h3>
-              <p className="muted" style={{ marginTop: 8 }}>
-                We currently deliver within {SERVICE_RADIUS_KM} km of our kitchen
-                {serviceArea.distance != null ? ` — you're about ${Math.round(serviceArea.distance)} km away.` : '.'}
-                {businessPhone ? (
-                  <> Call us on <a className="link-underline" href={telHref(businessPhone)}>{formatPhone(businessPhone)}</a> to check if we can make an exception.</>
-                ) : null}
-              </p>
-            </>
-          )}
-          {serviceArea.status === 'denied' && (
-            <>
-              <h3>Location access needed</h3>
-              <p className="muted" style={{ marginTop: 8 }}>We need your location to confirm we deliver to your area before you order.</p>
-              <button type="button" className="btn btn-primary" style={{ marginTop: 16 }} onClick={serviceArea.retry}>Try again</button>
-            </>
-          )}
-          {serviceArea.status === 'unsupported' && (
-            <>
-              <h3>Can't verify your location</h3>
-              <p className="muted" style={{ marginTop: 8 }}>
-                Your browser doesn't support location access.
-                {businessPhone ? (
-                  <> Please call us on <a className="link-underline" href={telHref(businessPhone)}>{formatPhone(businessPhone)}</a> to place your order.</>
-                ) : null}
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  const valid = name.trim() && email.includes('@') && phone.trim().length >= 8 && addr.trim() && date && slot;
+  const valid = name.trim() && email.includes('@') && phone.trim().length >= 8 && addr.trim() && pincode.trim().length === 6 && date && slot;
 
   /** Saves the order for a completed payment. Safe to call again with the same payload. */
   const submitOrder = async (payload) => {
@@ -157,9 +113,9 @@ export default function Checkout() {
 
     let rzpOrder;
     try {
-      rzpOrder = await createRazorpayOrder({ items: orderItems, promoCode, email: buyerEmail });
+      rzpOrder = await createRazorpayOrder({ items: orderItems, promoCode, email: buyerEmail, pincode: pincode.trim() });
       // Show exactly what the server is about to charge.
-      if (rzpOrder.quote) setQuote(rzpOrder.quote, quoteEmail);
+      if (rzpOrder.quote) setQuote(rzpOrder.quote, quoteEmail, pincode.trim());
     } catch (err) {
       pushToast({ title: 'Could not start payment', subtitle: err.message, kind: 'err' });
       setPlacing(false);
@@ -192,6 +148,7 @@ export default function Checkout() {
       email: buyerEmail,
       phone: phone.trim(),
       addr: addr.trim(),
+      pincode: pincode.trim(),
       items: orderItems,
       promoCode,
       deliver: `${fmtDateShort(date)} ${date.getFullYear()}`,
@@ -230,9 +187,23 @@ export default function Checkout() {
 
           <div className="co-step">
             <h3><span className="sn">2</span>Delivery address</h3>
-            <div className="field">
-              <label>Full address</label>
-              <textarea className="textarea" rows={3} required value={addr} onChange={(e) => setAddr(e.target.value)} />
+            <div className="form-grid two">
+              <div className="field span2">
+                <label>Full address</label>
+                <textarea className="textarea" rows={3} required value={addr} onChange={(e) => setAddr(e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Pincode</label>
+                <input
+                  className="input"
+                  required
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="e.g. 201306"
+                />
+              </div>
             </div>
           </div>
 

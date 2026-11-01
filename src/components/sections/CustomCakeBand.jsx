@@ -38,7 +38,7 @@ export default function CustomCakeBand() {
             </div>
           </div>
           <div className="band-media">
-            <Pic src={c.image} alt={c.imageAlt} ph={['#E7E0D4', '#A08D72', '#FBF6F0']} />
+            <Pic src={c.image} alt={c.imageAlt} ph={['#E7E0D4', '#A08D72', '#FBF6F0']} sizes="(max-width: 1023px) 100vw, 50vw"/>
           </div>
         </Reveal>
       </div>

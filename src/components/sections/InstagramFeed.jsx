@@ -38,7 +38,7 @@ export default function InstagramFeed({ style }) {
       <div className="insta-grid">
         {posts.map((p, i) => (
           <a key={i} className="insta-post" href={profile} target="_blank" rel="noopener noreferrer" aria-label={p.caption || `Instagram post ${i + 1}`}>
-            <Pic src={p.image} alt={p.caption || ''} ph={PH} />
+            <Pic src={p.image} alt={p.caption || ''} ph={PH} sizes="(max-width: 719px) 32vw, 280px"/>
             <span className="insta-ov" aria-hidden="true">
               <Icon name="insta" className="icon" />
               {p.caption && <span className="cap">{p.caption}</span>}

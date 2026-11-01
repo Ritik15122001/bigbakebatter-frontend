@@ -53,7 +53,7 @@ export default function Login() {
     <div className="container section">
       <div className="auth-wrap">
         <div className="auth-side">
-          <Pic src={c.image} alt={c.imageAlt} ph={['#6B4A34', '#3E2519']} />
+          <Pic src={c.image} alt={c.imageAlt} ph={['#6B4A34', '#3E2519']} sizes="(max-width: 1023px) 100vw, 50vw"/>
           <div className="ov">
             <div>
               <h3 style={{ color: '#fff', marginBottom: 8 }}>{c.title}</h3>

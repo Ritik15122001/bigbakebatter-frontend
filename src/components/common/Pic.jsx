@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { resolveImg } from '../../utils/img';
+import { picSrcSet, resolveImg } from '../../utils/img';
 
 /**
  * Image with a warm gradient placeholder underneath (from the product's `ph`
@@ -9,8 +9,9 @@ import { resolveImg } from '../../utils/img';
  * `priority` (hero / top-of-page images) loads eagerly with high fetch priority;
  * everything else defers with loading="lazy".
  */
-export default function Pic({ src, alt = '', ph, className = '', priority = false }) {
+export default function Pic({ src, alt = '', ph, className = '', priority = false, sizes }) {
   const url = resolveImg(src);
+  const srcSet = picSrcSet(src);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(null); // the url that failed to load
   const errored = failed === url;
@@ -22,6 +23,8 @@ export default function Pic({ src, alt = '', ph, className = '', priority = fals
       {url && !errored && (
         <img
           src={url}
+          srcSet={srcSet || undefined}
+          sizes={srcSet && sizes ? sizes : undefined}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

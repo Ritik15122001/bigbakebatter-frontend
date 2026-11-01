@@ -50,11 +50,11 @@ export default function CartDrawer() {
                 <div className="mini-line" key={i.key}>
                   {i.isAddon ? (
                     <span className="mt">
-                      <Pic src={i.image} alt={i.name} ph={i.ph} />
+                      <Pic src={i.image} alt={i.name} ph={i.ph} sizes="64px" />
                     </span>
                   ) : (
                     <Link className="mt" to={`/product/${i.pid}`} onClick={closeCartDrawer}>
-                      <Pic src={i.image} alt={i.name} ph={i.ph} />
+                      <Pic src={i.image} alt={i.name} ph={i.ph} sizes="64px" />
                     </Link>
                   )}
                   <span className="stack grow gap-1">

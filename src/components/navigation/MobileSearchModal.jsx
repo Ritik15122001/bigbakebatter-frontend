@@ -61,7 +61,7 @@ export default function MobileSearchModal() {
                   style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 8, borderRadius: 'var(--r-sm)' }}
                 >
                   <span className="th" style={{ width: 44, height: 44, borderRadius: 'var(--r-sm)', overflow: 'hidden', flex: 'none', background: 'var(--c-bg-warm)' }}>
-                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} />
+                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} sizes="64px"/>
                   </span>
                   <span className="stack grow">
                     <b style={{ fontSize: 'var(--fs-sm)' }}>{p.name}</b>

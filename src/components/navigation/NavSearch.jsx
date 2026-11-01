@@ -51,7 +51,7 @@ export default function NavSearch() {
               {hits.map((p) => (
                 <a key={p.id} href={`/product/${p.id}`} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.preventDefault(); goToProduct(p.id); }}>
                   <span className="th">
-                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} />
+                    <Pic src={p.img?.[0]} alt={p.name} ph={p.ph} sizes="64px"/>
                   </span>
                   <span className="stack grow">
                     <b style={{ fontSize: 'var(--fs-sm)' }}>{p.name}</b>

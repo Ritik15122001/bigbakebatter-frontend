@@ -516,17 +516,6 @@ export const SITE_DEFAULTS = {
     "title": "Create your custom cake",
     "intro": "Tell us your idea — our bakers design and quote it within 24 hours.",
     "eyebrow": "Custom cakes",
-    "process": [
-      {
-        "text": "Send your idea"
-      },
-      {
-        "text": "Design & quote in 24h"
-      },
-      {
-        "text": "Approve and we bake"
-      }
-    ],
     "heroImages": [
       {
         "image": "https://images.unsplash.com/photo-1562777717-dc6984f65a63?auto=format&fit=crop&w=1600&q=72",

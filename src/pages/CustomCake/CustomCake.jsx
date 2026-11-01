@@ -112,16 +112,6 @@ export default function CustomCake() {
           <h1 className="display-md" style={{ margin: c.eyebrow ? '8px 0 6px' : '0 0 6px' }}>{c.title}</h1>
           <p className="lede" style={{ margin: 0 }}>{c.intro}</p>
         </div>
-        {c.process.length > 0 && (
-          <ol className="cc-process" aria-label="How it works">
-            {c.process.map((p, i) => (
-              <li key={i}>
-                <span className="n">{String(i + 1).padStart(2, '0')}</span>
-                {p.text}
-              </li>
-            ))}
-          </ol>
-        )}
       </div>
       <div className="cc-split">
       <div>
@@ -289,7 +279,7 @@ export default function CustomCake() {
         <div className="auth-side" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} {...heroSwipe}>
           {heroImages.map((img, i) => (
             <div key={i} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
-              <Pic src={img.image} alt={img.alt} ph={HERO_PH} />
+              <Pic src={img.image} alt={img.alt} ph={HERO_PH} sizes="100vw"/>
             </div>
           ))}
           {heroImages.length > 1 && (

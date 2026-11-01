@@ -1245,7 +1245,7 @@ table.tbl.tbl-mini { min-width: 0; }
 .insta-post:hover .pic { transform: scale(1.06); }
 
 /* custom cake page: wizard beside a slideshow */
-.cc-split { display: grid; grid-template-columns: 1fr; gap: var(--s-7); align-items: stretch; }
+.cc-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); align-items: stretch; }
 @media (min-width: 940px) { .cc-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); } }
 .cc-split .auth-side { min-height: 520px; }
 .cc-split .wiz-steps { flex-wrap: wrap; overflow: visible; }
@@ -1289,11 +1289,7 @@ table.tbl.tbl-mini { min-width: 0; }
 
 /* custom cake page: heading + "how it works" card */
 .cc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-5) var(--s-7); margin-bottom: var(--s-7); }
-.cc-head > div { flex: 1 1 420px; max-width: 640px; }
-.cc-process { list-style: none; margin: 0; padding: var(--s-4) var(--s-5); border: 1px solid var(--c-border); border-radius: var(--r-lg); background: var(--c-surface); display: flex; flex-direction: column; gap: 12px; flex: 0 1 260px; }
-.cc-process li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-sm); color: var(--c-ink); font-weight: 500; }
-.cc-process .n { flex: none; min-width: 36px; height: 28px; padding: 0 8px; border-radius: var(--r-sm); background: var(--c-accent-soft); color: var(--c-accent-ink); font-size: var(--fs-xs); font-weight: 700; display: grid; place-items: center; letter-spacing: 0.02em; }
-@media (max-width: 619px) { .cc-process { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 10px 16px; } }
+.cc-head > div { flex: 1 1 420px; max-width: 640px; min-width: 0; }
 
 /* ---------- Add-ons bottom sheet ---------- */
 .sheet-overlay { align-items: flex-end; padding: 0; }

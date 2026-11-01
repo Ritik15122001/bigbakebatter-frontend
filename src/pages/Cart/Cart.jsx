@@ -29,6 +29,7 @@ export default function Cart() {
   const clearPromo = useCartStore((s) => s.clearPromo);
   const promo = useCartStore((s) => s.promo);
   const profileEmail = useUserStore((s) => s.profile?.email || '');
+  const isLoggedIn = useUserStore((s) => s.isLoggedIn);
   const { subtotal, discount, delivery: deliveryFee, total, amountToFreeDelivery, error: quoteError } = useCartQuote({ email: profileEmail });
   const pushToast = useUiStore((s) => s.pushToast);
 
@@ -64,7 +65,7 @@ export default function Cart() {
             {items.map((i) => (
               <div className="cart-line" key={i.key}>
                 <Link className="cart-thumb" to={i.isAddon ? '/shop' : `/product/${i.pid}`}>
-                  <Pic src={i.image} alt={i.name} ph={i.ph} />
+                  <Pic src={i.image} alt={i.name} ph={i.ph} sizes="(max-width: 1023px) 100vw, 560px"/>
                 </Link>
                 <div className="stack gap-1">
                   <b>{i.name}</b>
@@ -170,10 +171,18 @@ export default function Cart() {
                 {quoteError}
               </p>
             )}
-            <button className="btn btn-primary btn-block" onClick={() => navigate('/checkout')}>
+            <button
+              className="btn btn-primary btn-block"
+              onClick={() => navigate(isLoggedIn ? '/checkout' : '/login?redirect=/checkout')}
+            >
               Proceed to checkout
               <Icon name="aright" className="icon icon-sm" />
             </button>
+            {!isLoggedIn && (
+              <p className="tiny muted text-center" style={{ marginTop: 10 }}>
+                You'll need to sign in to place an order.
+              </p>
+            )}
           </aside>
         </div>
       )}

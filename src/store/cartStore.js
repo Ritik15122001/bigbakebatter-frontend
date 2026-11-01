@@ -26,9 +26,9 @@ export function toOrderItems(items) {
   }));
 }
 
-/** Identifies what a quote was computed for (items, promo and email). */
-export function quoteSignature(items, promoCode, email) {
-  return JSON.stringify([toOrderItems(items), promoCode || '', (email || '').trim().toLowerCase()]);
+/** Identifies what a quote was computed for (items, promo, email and pincode). */
+export function quoteSignature(items, promoCode, email, pincode) {
+  return JSON.stringify([toOrderItems(items), promoCode || '', (email || '').trim().toLowerCase(), pincode || '']);
 }
 
 /** Client-side estimate shown until the server quote arrives (and if it can't be fetched). */
@@ -170,17 +170,17 @@ export const useCartStore = create(
          * Validates a promo code against the server with the current cart.
          * Resolves to { ok: true, code, discount } or { ok: false, message }.
          */
-        applyPromo: async (code, email = '') => {
+        applyPromo: async (code, email = '', pincode = '') => {
           const normalized = (code || '').trim().toUpperCase();
           if (!normalized) return { ok: false, message: 'Enter a promo code.' };
           const { items } = get();
           if (!items.length) return { ok: false, message: 'Add something to your cart first.' };
           try {
-            const quote = await quoteCart({ items: toOrderItems(items), promoCode: normalized, email });
+            const quote = await quoteCart({ items: toOrderItems(items), promoCode: normalized, email, pincode });
             if (!quote?.promoCode) return { ok: false, message: 'This promo code is not valid' };
             const pct = quote.subtotal > 0 ? (quote.discount / quote.subtotal) * 100 : 0;
             set({ promo: { code: quote.promoCode, pct } });
-            applyQuote(quote, quoteSignature(get().items, quote.promoCode, email));
+            applyQuote(quote, quoteSignature(get().items, quote.promoCode, email, pincode));
             return { ok: true, code: quote.promoCode, discount: quote.discount };
           } catch (err) {
             return { ok: false, message: err.message || 'Could not apply this code. Please try again.' };
@@ -189,9 +189,9 @@ export const useCartStore = create(
         clearPromo: () => set({ promo: null }),
 
         /** Store a quote fetched elsewhere (e.g. the one returned with the Razorpay order). */
-        setQuote: (quote, email = '') => {
+        setQuote: (quote, email = '', pincode = '') => {
           if (!quote) return;
-          applyQuote(quote, quoteSignature(get().items, get().promo?.code, email));
+          applyQuote(quote, quoteSignature(get().items, get().promo?.code, email, pincode));
         },
 
         /**
@@ -200,33 +200,33 @@ export const useCartStore = create(
          * longer valid (e.g. the email belongs to a returning customer) it is
          * dropped with a toast and the cart is re-quoted without it.
          */
-        refreshQuote: async (email = '') => {
+        refreshQuote: async (email = '', pincode = '') => {
           const { items, promo } = get();
           if (!items.length) {
             set({ quote: null, quoteSig: '', quoteError: null });
             return null;
           }
-          const sig = quoteSignature(items, promo?.code, email);
+          const sig = quoteSignature(items, promo?.code, email, pincode);
           if (sig === get().quoteSig && get().quote) return get().quote;
           if (sig === inflightSig && inflight) return inflight;
 
-          const isCurrent = (s) => quoteSignature(get().items, get().promo?.code, email) === s;
+          const isCurrent = (s) => quoteSignature(get().items, get().promo?.code, email, pincode) === s;
           inflightSig = sig;
           inflight = (async () => {
             try {
-              const quote = await quoteCart({ items: toOrderItems(items), promoCode: promo?.code, email });
+              const quote = await quoteCart({ items: toOrderItems(items), promoCode: promo?.code, email, pincode });
               if (isCurrent(sig)) applyQuote(quote, sig);
               return quote;
             } catch (err) {
               if (promo?.code && err.status === 400) {
                 try {
-                  const quote = await quoteCart({ items: toOrderItems(items), promoCode: '', email });
+                  const quote = await quoteCart({ items: toOrderItems(items), promoCode: '', email, pincode });
                   // The cart is fine without the code, so the code itself was rejected.
                   if (get().promo?.code === promo.code) {
                     set({ promo: null });
                     useUiStore.getState().pushToast({ title: `${promo.code} removed`, subtitle: err.message, kind: 'info' });
                   }
-                  const sig2 = quoteSignature(items, '', email);
+                  const sig2 = quoteSignature(items, '', email, pincode);
                   if (isCurrent(sig2)) applyQuote(quote, sig2);
                   return quote;
                 } catch (err2) {

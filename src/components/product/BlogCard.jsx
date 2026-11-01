@@ -7,7 +7,7 @@ export default function BlogCard({ post }) {
   return (
     <Link className="blog-card" to={`/blog/${post.id}`}>
       <div className="blog-media">
-        <Pic src={post.img} alt={post.title} ph={post.ph} />
+        <Pic src={post.img} alt={post.title} ph={post.ph} sizes="(max-width: 719px) 90vw, 360px"/>
       </div>
       <div className="blog-body">
         <span className="badge neutral">{post.cat}</span>

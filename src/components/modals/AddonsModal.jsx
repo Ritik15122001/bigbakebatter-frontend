@@ -131,7 +131,7 @@ export default function AddonsModal() {
                         return (
                           <div className={`addon-card ${line ? 'on' : ''}`} key={a.id}>
                             <span className="thumb">
-                              <Pic src={a.img} alt={a.name} ph={a.ph} />
+                              <Pic src={a.img} alt={a.name} ph={a.ph} sizes="64px"/>
                               {line && <span className="tick" aria-hidden="true"><Icon name="check" className="icon icon-sm" /></span>}
                             </span>
                             <span className="name">{a.name}</span>

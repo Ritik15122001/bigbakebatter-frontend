@@ -45,7 +45,7 @@ export default function About() {
         <div className="container">
           <div className="about-split">
             <div className="about-media">
-              <Pic src={c.image} alt={c.imageAlt} ph={['#E5CDAE', '#9E7645', '#FBF4EA']} />
+              <Pic src={c.image} alt={c.imageAlt} ph={['#E5CDAE', '#9E7645', '#FBF4EA']} sizes="(max-width: 1023px) 100vw, 52vw"/>
             </div>
             <div className="stack gap-4">
               <span className="kicker kicker-script">{c.storyKicker}</span>

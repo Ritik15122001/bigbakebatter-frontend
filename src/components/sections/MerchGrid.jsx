@@ -9,7 +9,7 @@ import { useSection } from '../../hooks/useSection';
 function MerchThumb({ product, label }) {
   return (
     <Link to={`/product/${product.id}`} aria-label={product.name}>
-      <Pic src={product.img[0]} alt={product.name} ph={product.ph} />
+      <Pic src={product.img[0]} alt={product.name} ph={product.ph} sizes="(max-width: 719px) 40vw, 300px" />
       <span className="cap">{label || product.name}</span>
     </Link>
   );
