@@ -8,6 +8,14 @@ import { formatPhone, telHref } from '../../utils/format';
 import { fill } from '../../utils/fill';
 import { useSection } from '../../hooks/useSection';
 
+/** Always shows the current year: fills {year}, and updates a year typed after © ("© 2026", "© 2017–2026"). */
+const copyrightLine = (text) => {
+  const year = new Date().getFullYear();
+  return fill(text, { year })
+    .replace(/(©\s*(?:19|20)\d{2}\s*[–-]\s*)(?:19|20)\d{2}/, `$1${year}`) // "© 2017–2026" → end year
+    .replace(/(©\s*)(?:19|20)\d{2}(?!\s*[–-])/, `$1${year}`); // "© 2026" → this year
+};
+
 export default function Footer() {
   const categories = useProductStore((s) => s.categories);
   const settings = useContentStore((s) => s.settings);
@@ -87,7 +95,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="foot-bottom">
-          <span>{c.copyright}</span>
+          <span>{copyrightLine(c.copyright)}</span>
           <div className="pay-marks">
             {c.paymentMarks.map((m, i) => (
               <span key={i}>{m.label}</span>

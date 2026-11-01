@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getProducts, getCategories, getFlavours, getOccasions, getAddons } from '../services/productService';
+import { getProducts, getCategories, getFlavours, getOccasions, getAddons, getAddonGroups } from '../services/productService';
 
 export const PRICE_BANDS = [
   { key: 'lt600', label: 'Under ₹600', test: (p) => p.base < 600 },
@@ -27,6 +27,7 @@ export const useProductStore = create((set, get) => ({
   flavours: [],
   occasions: [],
   addons: [],
+  addonGroups: [],
   catalogLoaded: false,
   catalogError: null,
 
@@ -34,14 +35,16 @@ export const useProductStore = create((set, get) => ({
     if (get().catalogLoaded) return;
     set({ catalogError: null });
     try {
-      const [products, categories, flavours, occasions, addons] = await Promise.all([
+      const [products, categories, flavours, occasions, addons, addonGroups] = await Promise.all([
         getProducts(), getCategories(), getFlavours(), getOccasions(), getAddons(),
+        // Optional: the add-ons sheet falls back to built-in groups without it.
+        getAddonGroups().catch(() => []),
       ]);
       const inactive = new Set(categories.filter((c) => c.active === false).map((c) => c.name));
       set({
         allProducts: products,
         products: products.filter((p) => !inactive.has(p.cat)),
-        categories, flavours, occasions, addons,
+        categories, flavours, occasions, addons, addonGroups,
         catalogLoaded: true, catalogError: null,
       });
     } catch (err) {

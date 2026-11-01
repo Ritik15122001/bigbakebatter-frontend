@@ -11,16 +11,28 @@
     <meta property="og:site_name" content="BigBakeBatter" />
     <meta property="og:title" content="BigBakeBatter · Freshly baked cakes for life's sweetest celebrations" />
     <meta property="og:description" content="Premium, 100% eggless cakes, brownies and cupcakes — baked fresh and delivered same-day across Greater Noida, Noida, Delhi and Ghaziabad." />
-    <meta property="og:image" content="/brand/logo-icon.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content="https://bigbakebatter-frontend.vercel.app/" />
+    <!-- Link previews (WhatsApp, Facebook, X…) need an absolute https image URL, ideally 1200×630. -->
+    <meta property="og:image" content="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80" />
+    <meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A rich chocolate truffle cake from BigBakeBatter" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BigBakeBatter · Freshly baked cakes for life's sweetest celebrations" />
+    <meta name="twitter:description" content="Premium, 100% eggless cakes, brownies and cupcakes — baked fresh and delivered same-day across Greater Noida, Noida, Delhi and Ghaziabad." />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Product/hero photos are served from Unsplash — warm up the connection in parallel with the API call. -->
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&display=swap" rel="stylesheet" />
     <title>BigBakeBatter · Freshly baked cakes for life's sweetest celebrations</title>
   </head>
   <body>
     <div id="root"></div>
-    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -134,11 +134,13 @@ export default function Shop() {
 
           <div>
             <div className="shop-toolbar">
-              <div className="field grow">
+              <div className="input-icon grow shop-search">
                 <Icon name="search" className="icon icon-sm" />
                 <input
+                  className="input"
                   type="search"
-                  placeholder="Search cakes, flavours..."
+                  aria-label="Search cakes"
+                  placeholder="Search cakes, flavours…"
                   value={filters.q}
                   onChange={(e) => setQuery(e.target.value)}
                 />

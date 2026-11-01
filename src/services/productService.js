@@ -29,3 +29,8 @@ export async function getOccasions() {
 export async function getAddons() {
   return withIds(await api.get(ENDPOINTS.addons));
 }
+
+/** Add-on groups (tabs/sections in the add-ons sheet), managed in admin. */
+export async function getAddonGroups() {
+  return withIds(await api.get(ENDPOINTS.addonGroups));
+}

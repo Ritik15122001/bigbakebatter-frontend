@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
-import ProductCard from '../../components/product/ProductCard';
+import ProductCarousel from '../../components/product/ProductCarousel';
+import InstagramFeed from '../../components/sections/InstagramFeed';
+import CorporateClients from '../../components/sections/CorporateClients';
 import { useProductStore } from '../../store/productStore';
 import { useUiStore } from '../../store/uiStore';
 import { useHeroSlider } from '../../hooks/useHeroSlider';
@@ -15,10 +17,10 @@ const HERO_PH = ['#5A3B27', '#2F1B10', '#7A5334'];
 export default function CorporateCakes() {
   const products = useProductStore((s) => s.products);
   const pushToast = useUiStore((s) => s.pushToast);
-  const corporateProducts = useMemo(() => products.filter((p) => p.corporate).slice(0, 8), [products]);
+  const corporateProducts = useMemo(() => products.filter((p) => p.corporate), [products]);
   const c = useSection('corporate.page');
   const heroImages = c.heroImages.filter((img) => img.image);
-  const { index: heroIdx, goTo: goToHero, setPaused: setHeroPaused } = useHeroSlider(heroImages.length, 3500);
+  const { index: heroIdx, goTo: goToHero, setPaused: setHeroPaused, swipe: heroSwipe } = useHeroSlider(heroImages.length, 3500);
 
   const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', quantity: '', date: '', budget: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -59,7 +61,7 @@ export default function CorporateCakes() {
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Corporate cakes' }]} />
 
       <div className="auth-wrap" style={{ marginBottom: 'var(--s-9)' }}>
-        <div className="auth-side auth-side-mobile" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}>
+        <div className="auth-side auth-side-mobile" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} {...heroSwipe}>
           {heroImages.map((img, i) => (
             <div key={i} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
               <Pic src={img.image} alt={img.alt} ph={HERO_PH} />
@@ -171,6 +173,12 @@ export default function CorporateCakes() {
         </div>
       </div>
 
+      <div style={{ marginTop: 'calc(var(--s-9) * -0.5)', marginBottom: 'var(--s-9)' }}>
+        <CorporateClients bare />
+      </div>
+
+      <InstagramFeed style={{ marginTop: 0, marginBottom: 'var(--s-9)' }} />
+
       <div className="section-tight" style={{ paddingTop: 0 }}>
         <div className="steps corp-features">
           {c.features.map((f, i) => (
@@ -187,18 +195,7 @@ export default function CorporateCakes() {
 
       {corporateProducts.length > 0 && (
         <div className="section-tight" style={{ paddingTop: 0 }}>
-          <div className="section-head">
-            <div className="st">
-              <span className="kicker kicker-script">{c.productsKicker}</span>
-              <h2 className="display-md">{c.productsTitle}</h2>
-              <p className="lede">{c.productsText}</p>
-            </div>
-          </div>
-          <div className="grid-products">
-            {corporateProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <ProductCarousel products={corporateProducts} kicker={c.productsKicker} title={c.productsTitle} sub={c.productsText} />
         </div>
       )}
     </div>

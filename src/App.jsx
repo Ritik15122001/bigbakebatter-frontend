@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import MobileDrawer from './components/navigation/MobileDrawer';
@@ -8,25 +8,36 @@ import CartDrawer from './components/cart/CartDrawer';
 import AppLoader from './components/common/AppLoader';
 import AddonsModal from './components/modals/AddonsModal';
 import ToastStack from './components/common/ToastStack';
-import Home from './pages/Home';
-import Shop from './pages/Shop';
-import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import Confirmation from './pages/Confirmation';
-import TrackOrder from './pages/TrackOrder';
-import CustomCake from './pages/CustomCake';
-import CorporateCakes from './pages/CorporateCakes';
-import Login from './pages/Login';
-import Account from './pages/Account';
-import Blog from './pages/Blog';
-import Article from './pages/Article';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import FAQ from './pages/FAQ';
-import { Privacy, Terms } from './pages/Legal';
-import ComingSoon from './pages/ComingSoon';
 import { useUiStore } from './store/uiStore';
+
+// Pages are code-split: each route is fetched on first visit, so the initial
+// bundle only ships the shell (header, footer, cart, home). Small inline
+// import()s keep the route map in one readable block.
+const Home = lazy(() => import('./pages/Home'));
+const Shop = lazy(() => import('./pages/Shop'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const Confirmation = lazy(() => import('./pages/Confirmation'));
+const TrackOrder = lazy(() => import('./pages/TrackOrder'));
+const CustomCake = lazy(() => import('./pages/CustomCake'));
+const CorporateCakes = lazy(() => import('./pages/CorporateCakes'));
+const Login = lazy(() => import('./pages/Login'));
+const Account = lazy(() => import('./pages/Account'));
+const Blog = lazy(() => import('./pages/Blog'));
+const Article = lazy(() => import('./pages/Article'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
+const ComingSoon = lazy(() => import('./pages/ComingSoon'));
+
+function RouteFallback() {
+  // Route chunk loading — light inline spinner, the shell (header/footer) stays up.
+  return <div className="route-loader" aria-hidden="true" />;
+}
+
 import { useProductStore } from './store/productStore';
 import { useContentStore } from './store/contentStore';
 import FestiveRoot from './festive/FestiveRoot';
@@ -78,29 +89,31 @@ export default function App() {
       <FestiveRoot />
       <Header />
       <main id="main">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/confirmation" element={<Confirmation />} />
-          <Route path="/track" element={<TrackOrder />} />
-          <Route path="/custom" element={<CustomCake />} />
-          <Route path="/corporate-cakes" element={<CorporateCakes />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/orders" element={<Navigate to="/account?tab=orders" replace />} />
-          <Route path="/wishlist" element={<Navigate to="/account?tab=wishlist" replace />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:id" element={<Article />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="*" element={<ComingSoon />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/confirmation" element={<Confirmation />} />
+            <Route path="/track" element={<TrackOrder />} />
+            <Route path="/custom" element={<CustomCake />} />
+            <Route path="/corporate-cakes" element={<CorporateCakes />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/orders" element={<Navigate to="/account?tab=orders" replace />} />
+            <Route path="/wishlist" element={<Navigate to="/account?tab=wishlist" replace />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<Article />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="*" element={<ComingSoon />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <MobileDrawer />

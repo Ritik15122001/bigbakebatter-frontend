@@ -65,7 +65,7 @@ export const SITE_DEFAULTS = {
   "home.featured": {
     "kicker": "Handpicked",
     "title": "This week's featured cakes",
-    "sub": "Four bakes our kitchen is particularly proud of right now.",
+    "sub": "Bakes our kitchen is particularly proud of right now — swipe to see them all.",
     "linkLabel": "View all cakes",
     "linkTo": "/shop"
   },
@@ -314,7 +314,7 @@ export const SITE_DEFAULTS = {
         "to": "/terms"
       }
     ],
-    "copyright": "© 2026 BigBakeBatter. All rights reserved.",
+    "copyright": "© {year} BigBakeBatter. All rights reserved.",
     "paymentMarks": [
       {
         "label": "UPI"
@@ -515,6 +515,53 @@ export const SITE_DEFAULTS = {
   "custom.page": {
     "title": "Create your custom cake",
     "intro": "Tell us your idea — our bakers design and quote it within 24 hours.",
+    "eyebrow": "Custom cakes",
+    "process": [
+      {
+        "text": "Send your idea"
+      },
+      {
+        "text": "Design & quote in 24h"
+      },
+      {
+        "text": "Approve and we bake"
+      }
+    ],
+    "heroImages": [
+      {
+        "image": "https://images.unsplash.com/photo-1562777717-dc6984f65a63?auto=format&fit=crop&w=1600&q=72",
+        "alt": "Hand-piped floral buttercream cake"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=1600&q=72",
+        "alt": "Custom celebration cake"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1600&q=72",
+        "alt": "Custom cake made to order"
+      }
+    ],
+    "kicker": "Made just for you",
+    "slideTitle": "Your idea, baked from scratch",
+    "slideText": "Themes, tiers, photo prints or a flavour you can’t find anywhere else — tell us what you have in mind and our bakers will design it with you.",
+    "perks": [
+      {
+        "icon": "edit",
+        "text": "Free design consultation"
+      },
+      {
+        "icon": "eggoff",
+        "text": "Eggless on request"
+      },
+      {
+        "icon": "clock",
+        "text": "Quote within 24 hours"
+      },
+      {
+        "icon": "truck",
+        "text": "Delivered across Delhi-NCR"
+      }
+    ],
     "steps": [
       {
         "label": "Occasion",
@@ -603,6 +650,89 @@ export const SITE_DEFAULTS = {
     "uploadText": "Click to upload reference photos",
     "thanksTitle": "Thanks, {name}!",
     "thanksText": "Your custom cake enquiry has been sent. Our bakers will get back to you with a design and a quote within 24 hours."
+  },
+  "corporate.clients": {
+    "kicker": "Trusted by teams across Delhi-NCR",
+    "title": "Companies that celebrate with us",
+    "text": "Office birthdays, festive gifting and client thank-yous for these teams.",
+    "clients": [
+      {
+        "name": "Contoso",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Northwind Traders",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Fabrikam",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Adventure Works",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Tailspin Toys",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Woodgrove Bank",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Litware",
+        "logo": "",
+        "url": ""
+      },
+      {
+        "name": "Proseware",
+        "logo": "",
+        "url": ""
+      }
+    ]
+  },
+  "instagram.feed": {
+    "kicker": "Fresh from our kitchen",
+    "title": "Follow us on Instagram",
+    "handle": "@bigbakebatter",
+    "buttonLabel": "Follow on Instagram",
+    "posts": [
+      {
+        "image": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Belgian chocolate truffle, layered and glazed this morning 🍫"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Red velvet with our cream cheese frosting — a birthday favourite ❤️"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Fresh berry cream cake, sliced and ready to share 🍓"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1562777717-dc6984f65a63?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Floral buttercream cake, piped by hand 🌸"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Sprinkle cupcakes packed for a kids’ party 🧁"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Ice-cream drip cake for a birthday that needed extra fun 🍦"
+      },
+      {
+        "image": "https://images.unsplash.com/photo-1607478900766-efe13248b125?auto=format&fit=crop&w=1600&q=72",
+        "caption": "Swirled cupcakes in party colours, frosted to order 🎉"
+      }
+    ]
   },
   "contact.page": {
     "title": "Get in touch",

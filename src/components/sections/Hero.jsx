@@ -5,7 +5,7 @@ import { useHeroSlider } from '../../hooks/useHeroSlider';
 
 export default function Hero({ banners: bannersProp }) {
   const banners = Array.isArray(bannersProp) ? bannersProp.filter(Boolean) : [];
-  const { index, goTo, next, prev, setPaused } = useHeroSlider(banners.length, 6000);
+  const { index, goTo, next, prev, setPaused, swipe } = useHeroSlider(banners.length, 6000);
 
   return (
     <section className="hero">
@@ -13,12 +13,13 @@ export default function Hero({ banners: bannersProp }) {
         className="hero-shell"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
+        {...swipe}
       >
         <div className="hero-slides">
           {banners.map((b, i) => (
             <div key={b.id} className={`hero-slide ${i === index ? 'on' : ''}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${banners.length}`}>
               <div className="hero-bg">
-                <Pic src={b.img} alt={b.headline} ph={b.ph} />
+                <Pic src={b.img} alt={b.headline} ph={b.ph} priority={i === index} />
               </div>
               <div className="hero-copy">
                 <span className="kicker kicker-script">{b.kicker}</span>

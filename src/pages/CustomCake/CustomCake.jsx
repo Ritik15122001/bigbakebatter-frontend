@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import Icon from '../../components/common/Icon';
+import Pic from '../../components/common/Pic';
+import InstagramFeed from '../../components/sections/InstagramFeed';
+import { useHeroSlider } from '../../hooks/useHeroSlider';
 import { useUiStore } from '../../store/uiStore';
 import { submitEnquiry } from '../../services/enquiryService';
 import { useSection } from '../../hooks/useSection';
@@ -9,6 +12,7 @@ import { fill } from '../../utils/fill';
 
 // The wizard always has these 7 steps (the logic below indexes them); only their wording is editable.
 const DEFAULT_STEPS = SITE_DEFAULTS['custom.page'].steps;
+const HERO_PH = ['#E8D5C0', '#C9A27E', '#F4E8DA'];
 
 export default function CustomCake() {
   const pushToast = useUiStore((s) => s.pushToast);
@@ -18,6 +22,8 @@ export default function CustomCake() {
   const OCCASIONS = c.occasions.map((o) => o.label);
   const BUDGETS = c.budgets.map((o) => o.label);
   const GUEST_RANGES = c.guestRanges.map((o) => o.label);
+  const heroImages = c.heroImages.filter((img) => img.image);
+  const { index: heroIdx, goTo: goToHero, setPaused: setHeroPaused, swipe: heroSwipe } = useHeroSlider(heroImages.length, 3500);
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -90,6 +96,7 @@ export default function CustomCake() {
         <p className="lede" style={{ maxWidth: 480, margin: '0 auto' }}>
           {c.thanksText}
         </p>
+        <div style={{ textAlign: 'left' }}><InstagramFeed /></div>
       </div>
     );
   }
@@ -99,8 +106,25 @@ export default function CustomCake() {
   return (
     <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Custom cake' }]} />
-      <h1 className="display-md" style={{ marginBottom: 6 }}>{c.title}</h1>
-      <p className="lede" style={{ marginBottom: 28 }}>{c.intro}</p>
+      <div className="cc-head">
+        <div>
+          {c.eyebrow && <span className="kicker">{c.eyebrow}</span>}
+          <h1 className="display-md" style={{ margin: c.eyebrow ? '8px 0 6px' : '0 0 6px' }}>{c.title}</h1>
+          <p className="lede" style={{ margin: 0 }}>{c.intro}</p>
+        </div>
+        {c.process.length > 0 && (
+          <ol className="cc-process" aria-label="How it works">
+            {c.process.map((p, i) => (
+              <li key={i}>
+                <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                {p.text}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className="cc-split">
+      <div>
 
       <div className="wiz-steps">
         {STEPS.map((s, i) => (
@@ -120,7 +144,7 @@ export default function CustomCake() {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="wiz-panel" style={{ maxWidth: 640 }}>
+        <div className="wiz-panel">
           {step === 0 && (
             <div className="field">
               <label>{steps[0].question}</label>
@@ -259,6 +283,51 @@ export default function CustomCake() {
           )}
         </div>
       </form>
+      </div>
+
+      {heroImages.length > 0 && (
+        <div className="auth-side" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} {...heroSwipe}>
+          {heroImages.map((img, i) => (
+            <div key={i} className={`auth-side-slide ${i === heroIdx ? 'on' : ''}`}>
+              <Pic src={img.image} alt={img.alt} ph={HERO_PH} />
+            </div>
+          ))}
+          {heroImages.length > 1 && (
+            <div className="auth-side-dots" role="tablist" aria-label="Slides">
+              {heroImages.map((img, i) => (
+                <button
+                  key={i}
+                  className={i === heroIdx ? 'on' : ''}
+                  role="tab"
+                  aria-label={`Slide ${i + 1}`}
+                  aria-selected={i === heroIdx}
+                  onClick={() => goToHero(i)}
+                />
+              ))}
+            </div>
+          )}
+          <div className="ov">
+            <div>
+              {c.kicker && <span className="kicker kicker-script" style={{ color: 'var(--c-accent)' }}>{c.kicker}</span>}
+              {c.slideTitle && <h2 className="display-md" style={{ color: '#fff', margin: '10px 0 8px' }}>{c.slideTitle}</h2>}
+              {c.slideText && <p style={{ color: 'rgba(255, 255, 255, 0.8)', maxWidth: '40ch' }}>{c.slideText}</p>}
+              {c.perks.length > 0 && (
+                <div className="perks">
+                  {c.perks.map((p, i) => (
+                    <span key={i}>
+                      <Icon name={p.icon} className="icon icon-sm" />
+                      {p.text}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      </div>
+
+      <InstagramFeed />
     </div>
   );
 }

@@ -121,7 +121,7 @@ export default function ProductDetail() {
       <div className="pdp">
         <div className="gallery">
           <div className="gal-main">
-            <Pic src={images[activeImg]} alt={product.name} ph={product.ph} />
+            <Pic src={images[activeImg]} alt={product.name} ph={product.ph} priority />
           </div>
           <div className="gal-thumbs">
             {images.map((src, i) => (

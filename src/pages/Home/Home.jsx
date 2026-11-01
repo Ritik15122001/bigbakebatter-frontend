@@ -8,6 +8,7 @@ import BestsellersSection from '../../components/sections/BestsellersSection';
 import FlavoursSection from '../../components/sections/FlavoursSection';
 import CustomCakeBand from '../../components/sections/CustomCakeBand';
 import CorporateCakesBand from '../../components/sections/CorporateCakesBand';
+import CorporateClients from '../../components/sections/CorporateClients';
 import StepsSection from '../../components/sections/StepsSection';
 import ReviewsSection from '../../components/sections/ReviewsSection';
 import JournalSection from '../../components/sections/JournalSection';
@@ -38,6 +39,7 @@ export default function Home() {
       <FlavoursSection />
       <CustomCakeBand />
       <CorporateCakesBand />
+      <CorporateClients />
       <StepsSection />
       <ReviewsSection />
       <JournalSection />

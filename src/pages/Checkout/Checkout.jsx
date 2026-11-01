@@ -12,7 +12,9 @@ import { useContentStore } from '../../store/contentStore';
 import { createRazorpayOrder, openRazorpayCheckout } from '../../services/paymentService';
 import { useCartQuote } from '../../hooks/useCartQuote';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useServiceArea } from '../../hooks/useServiceArea';
 import { deliverySlots, isSlotAvailable } from '../../utils/delivery';
+import { SERVICE_RADIUS_KM } from '../../utils/serviceArea';
 
 const PAY_OPTS = [
   { key: 'upi', label: 'UPI', value: 'UPI', sub: 'Google Pay, PhonePe, Paytm & more', icon: 'phone' },
@@ -55,6 +57,7 @@ export default function Checkout() {
   const orderPlacedRef = useRef(false);
   const { subtotal, discount, delivery: deliveryFee, total, email: quoteEmail, error: quoteError } = useCartQuote({ email });
   const businessPhone = settings?.phones?.[0];
+  const serviceArea = useServiceArea();
 
   useDocumentTitle('Checkout');
 
@@ -64,6 +67,54 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return null;
+  }
+
+  if (serviceArea.status !== 'in') {
+    return (
+      <div className="container section">
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cart', to: '/cart' }, { label: 'Checkout' }]} />
+        <h1 className="display-md" style={{ marginBottom: 24 }}>Checkout</h1>
+        <div className="card pad-5" role="alert" style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
+          <Icon name={serviceArea.status === 'checking' ? 'pin' : 'alert'} className="icon icon-lg" style={{ margin: '0 auto 12px', color: 'var(--c-gold)' }} />
+          {serviceArea.status === 'checking' && (
+            <>
+              <h3>Checking delivery availability…</h3>
+              <p className="muted" style={{ marginTop: 8 }}>Please allow location access so we can confirm we deliver to you.</p>
+            </>
+          )}
+          {serviceArea.status === 'out' && (
+            <>
+              <h3>Sorry, we don't deliver here yet</h3>
+              <p className="muted" style={{ marginTop: 8 }}>
+                We currently deliver within {SERVICE_RADIUS_KM} km of our kitchen
+                {serviceArea.distance != null ? ` — you're about ${Math.round(serviceArea.distance)} km away.` : '.'}
+                {businessPhone ? (
+                  <> Call us on <a className="link-underline" href={telHref(businessPhone)}>{formatPhone(businessPhone)}</a> to check if we can make an exception.</>
+                ) : null}
+              </p>
+            </>
+          )}
+          {serviceArea.status === 'denied' && (
+            <>
+              <h3>Location access needed</h3>
+              <p className="muted" style={{ marginTop: 8 }}>We need your location to confirm we deliver to your area before you order.</p>
+              <button type="button" className="btn btn-primary" style={{ marginTop: 16 }} onClick={serviceArea.retry}>Try again</button>
+            </>
+          )}
+          {serviceArea.status === 'unsupported' && (
+            <>
+              <h3>Can't verify your location</h3>
+              <p className="muted" style={{ marginTop: 8 }}>
+                Your browser doesn't support location access.
+                {businessPhone ? (
+                  <> Please call us on <a className="link-underline" href={telHref(businessPhone)}>{formatPhone(businessPhone)}</a> to place your order.</>
+                ) : null}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    );
   }
 
   const valid = name.trim() && email.includes('@') && phone.trim().length >= 8 && addr.trim() && date && slot;

@@ -6,8 +6,10 @@ import { resolveImg } from '../../utils/img';
  * colour pair) that fades out once the real photo loads — a simplified stand-in
  * for the source prototype's generated cake-illustration fallback.
  * Relative `/uploads/...` paths from the API are resolved against the API origin.
+ * `priority` (hero / top-of-page images) loads eagerly with high fetch priority;
+ * everything else defers with loading="lazy".
  */
-export default function Pic({ src, alt = '', ph, className = '' }) {
+export default function Pic({ src, alt = '', ph, className = '', priority = false }) {
   const url = resolveImg(src);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(null); // the url that failed to load
@@ -21,8 +23,9 @@ export default function Pic({ src, alt = '', ph, className = '' }) {
         <img
           src={url}
           alt={alt}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
           decoding="async"
+          fetchPriority={priority ? 'high' : undefined}
           className={loaded ? 'ready' : ''}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(url)}

@@ -1,15 +1,44 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import EmptyState from '../../components/common/EmptyState';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
+import Stars from '../../components/common/Stars';
+import ReviewModal from '../../components/modals/ReviewModal';
 import { money } from '../../utils/format';
 import { useProductStore } from '../../store/productStore';
+import { getMyReviews } from '../../services/reviewService';
 import { statusTone, fmtDateTime } from './orderFormat';
 
 const FLOW = ['New', 'Baking', 'Out for delivery', 'Delivered'];
+const REVIEW_NOTE = { Pending: 'Awaiting approval', Published: 'Live on the website', Hidden: 'Not shown publicly' };
+
+/**
+ * One row per distinct cake in the order that is still in the shop. Add-ons are
+ * skipped (their pid isn't a product), and older orders without a pid are matched by name.
+ */
+const reviewableItems = (o, products) => {
+  const seen = new Set();
+  return o.items
+    .map((it) => {
+      const product = products.find((p) => (it.pid ? p.id === it.pid : p.name === it.name));
+      return product ? { ...it, pid: product.id } : null;
+    })
+    .filter((it) => it && !seen.has(it.pid) && seen.add(it.pid));
+};
 
 export default function OrdersTab({ orders, loaded }) {
   const products = useProductStore((s) => s.allProducts);
+  const [myReviews, setMyReviews] = useState([]);
+  const [reviewing, setReviewing] = useState(null); // { order, item }
+
+  const loadReviews = useCallback(() => getMyReviews().then(setMyReviews).catch(() => {}), []);
+  const hasDelivered = orders.some((o) => o.status === 'Delivered');
+  useEffect(() => {
+    if (hasDelivered) loadReviews();
+  }, [hasDelivered, loadReviews]);
+
+  const reviewFor = (o, pid) => myReviews.find((r) => String(r.order) === String(o.id) && String(r.product) === String(pid));
 
   if (!loaded) {
     return (
@@ -99,9 +128,47 @@ export default function OrdersTab({ orders, loaded }) {
                 <dd>{o.addr}</dd>
               </div>
             </dl>
+
+            {o.status === 'Delivered' && reviewableItems(o, products).length > 0 && (
+              <div className="oc-rate">
+                <p className="oc-rate-title">Rate your cake{reviewableItems(o, products).length === 1 ? '' : 's'}</p>
+                {reviewableItems(o, products).map((it) => {
+                  const review = reviewFor(o, it.pid);
+                  return (
+                    <div className="oc-rate-row" key={it.pid}>
+                      <span className="oc-thumb"><Pic src={imgFor(it)} alt={it.name} ph={phFor(it)} /></span>
+                      <span className="name">{it.name}</span>
+                      {review ? (
+                        <span className="done">
+                          <Stars rating={review.rating} />
+                          {REVIEW_NOTE[review.status] || 'Reviewed'}
+                        </span>
+                      ) : (
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setReviewing({ order: o, item: it })}>
+                          <Icon name="star" className="icon icon-sm" />
+                          Write a review
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </article>
         );
       })}
+
+      {reviewing && (
+        <ReviewModal
+          target={reviewing}
+          onClose={() => setReviewing(null)}
+          onSubmitted={(review) => {
+            if (review) setMyReviews((prev) => [review, ...prev]);
+            else loadReviews();
+            setReviewing(null);
+          }}
+        />
+      )}
     </div>
   );
 }

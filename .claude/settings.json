@@ -74,7 +74,11 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5300/login)",
       "Bash(node verify_login.js)",
       "Bash(node verify_login2.js)",
-      "Bash(node test_addons2.js)"
+      "Bash(node test_addons2.js)",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "ClaudeInChromeDomain(localhost:5399)",
+      "ClaudeInChromeDomain(localhost:5300)",
+      "ClaudeInChromeDomain(localhost:5301)"
     ],
     "additionalDirectories": [
       "/Users/ritikkumar/Documents/BigBakeBatter-backend",
