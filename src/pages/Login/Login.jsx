@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import Pic from '../../components/common/Pic';
 import { useUserStore } from '../../store/userStore';
@@ -119,6 +119,11 @@ export default function Login() {
                   <Icon name={showPassword ? 'eyeoff' : 'eye'} className="icon icon-sm" />
                 </button>
               </div>
+              {mode === 'signin' && (
+                <Link className="link-underline tiny" style={{ alignSelf: 'flex-end' }} to="/forgot-password">
+                  Forgot password?
+                </Link>
+              )}
             </div>
             <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
               {submitting ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}

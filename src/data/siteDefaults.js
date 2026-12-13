@@ -293,6 +293,10 @@ export const SITE_DEFAULTS = {
       {
         "label": "FAQ",
         "to": "/faq"
+      },
+      {
+        "label": "Careers",
+        "to": "/careers"
       }
     ],
     "helpHeading": "Help",
@@ -312,6 +316,14 @@ export const SITE_DEFAULTS = {
       {
         "label": "Terms & conditions",
         "to": "/terms"
+      },
+      {
+        "label": "Refunds & cancellations",
+        "to": "/refund-policy"
+      },
+      {
+        "label": "Shipping & delivery",
+        "to": "/shipping-policy"
       }
     ],
     "copyright": "© {year} BigBakeBatter. All rights reserved.",
@@ -820,6 +832,26 @@ export const SITE_DEFAULTS = {
     "title": "Terms & conditions",
     "updated": "Last updated: 1 August 2026",
     "body": "## Orders\n\nOrders are confirmed once payment is received. Orders placed before 2 PM qualify for same-day delivery within our serviceable areas; orders after the cut-off are scheduled for the next available slot.\n\n## Payments\n\nWe accept UPI, credit and debit cards, and net banking through our secure payment partner. Cash on delivery is not available on any order.\n\n## Cancellations & refunds\n\n- Orders can be cancelled free of charge up to 4 hours before the scheduled delivery slot.\n- Custom cake enquiries can be withdrawn any time before the advance payment is made.\n- Approved refunds are processed to the original payment method within 5–7 business days.\n\n## Product information\n\nEvery item on our menu is 100% eggless and vegetarian. Photos are for illustration — actual designs may vary slightly, especially for custom orders.\n\n## Liability\n\nWe take care to package every order for safe transit but cannot be held responsible for damage caused after delivery is accepted."
+  },
+  "legal.refund": {
+    "title": "Refunds & cancellations",
+    "updated": "Last updated: 13 December 2026",
+    "body": "## Cancelling an order\n\nOrders can be cancelled free of charge up to 4 hours before the scheduled delivery slot. To cancel, contact us with your order ID.\n\n## Custom cakes\n\nCustom cake enquiries can be withdrawn any time before the advance payment is made.\n\n## Refunds\n\nApproved refunds are processed to the original payment method within 5–7 business days.\n\n## Damaged or wrong orders\n\nIf your order arrives damaged or is not what you ordered, contact us as soon as possible with your order ID and a photo."
+  },
+  "legal.shipping": {
+    "title": "Shipping & delivery",
+    "updated": "Last updated: 13 December 2026",
+    "body": "## Where we deliver\n\nWe deliver within our serviceable areas. Enter your pincode at checkout to confirm that we can reach you.\n\n## When we deliver\n\nOrders placed before 2 PM qualify for same-day delivery within our serviceable areas. You choose a delivery date and time slot at checkout.\n\n## Delivery charges\n\nThe delivery charge for your address is shown at checkout before you pay.\n\n## Receiving your order\n\nPlease make sure someone is available to receive the cake, and refrigerate it soon after delivery."
+  },
+  "careers.page": {
+    "kicker": "Join the kitchen",
+    "title": "Careers at BigBakeBatter",
+    "intro": "We are a homemade-cake kitchen that cares about doing things properly. If you love baking, decorating or looking after customers, we would like to hear from you.",
+    "openingsTitle": "Open positions",
+    "openings": [],
+    "emptyText": "We have no open positions right now, but you are welcome to send us your resume.",
+    "applyLabel": "Email your resume",
+    "applyEmail": ""
   },
   "notFound.page": {
     "title": "Page not found",

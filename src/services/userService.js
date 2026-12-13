@@ -14,6 +14,14 @@ export async function registerUser({ name, email, password, phone, addr }) {
   return data;
 }
 
+export async function requestPasswordReset(email) {
+  return api.post(ENDPOINTS.forgotPassword, { email });
+}
+
+export async function resetPassword(token, password) {
+  return api.post(ENDPOINTS.resetPassword, { token, password });
+}
+
 export async function fetchMe() {
   return api.get(ENDPOINTS.me);
 }

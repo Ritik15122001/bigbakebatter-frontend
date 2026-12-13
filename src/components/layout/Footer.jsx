@@ -96,6 +96,7 @@ export default function Footer() {
         </div>
         <div className="foot-bottom">
           <span>{copyrightLine(c.copyright)}</span>
+          {settings?.fssai && <span>FSSAI Lic. No. {settings.fssai}</span>}
           <div className="pay-marks">
             {c.paymentMarks.map((m, i) => (
               <span key={i}>{m.label}</span>

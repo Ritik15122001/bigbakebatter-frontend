@@ -31,6 +31,10 @@ const Contact = lazy(() => import('./pages/Contact'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
+const Policy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Policy })));
+const Careers = lazy(() => import('./pages/Careers'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const ComingSoon = lazy(() => import('./pages/ComingSoon'));
 
 function RouteFallback() {
@@ -111,6 +115,12 @@ export default function App() {
             <Route path="/faq" element={<FAQ />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+            {/* key remounts the page when moving between policies */}
+            <Route path="/refund-policy" element={<Policy key="refund" section="legal.refund" />} />
+            <Route path="/shipping-policy" element={<Policy key="shipping" section="legal.shipping" />} />
+            <Route path="/careers" element={<Careers />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="*" element={<ComingSoon />} />
           </Routes>
         </Suspense>

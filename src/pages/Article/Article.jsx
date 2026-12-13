@@ -6,7 +6,7 @@ import Pic from '../../components/common/Pic';
 import BlogCard from '../../components/product/BlogCard';
 import SectionHead from '../../components/common/SectionHead';
 import Reveal from '../../components/common/Reveal';
-import { InlineLinks } from '../../components/common/RichText';
+import RichText, { InlineLinks } from '../../components/common/RichText';
 import { useSection } from '../../hooks/useSection';
 import { useContentStore } from '../../store/contentStore';
 import { useUserStore } from '../../store/userStore';
@@ -66,8 +66,6 @@ export default function Article() {
     );
   }
 
-  const paragraphs = (post.body || '').split(/\n\n+/).filter(Boolean);
-
   const handleComment = async (e) => {
     e.preventDefault();
     if (form.name.trim().length < 2 || form.text.trim().length < 2) {
@@ -123,9 +121,7 @@ export default function Article() {
           <Pic src={post.img} alt={post.title} ph={post.ph} sizes="100vw"/>
         </div>
 
-        {paragraphs.map((para, i) => (
-          <p key={i}>{para}</p>
-        ))}
+        <RichText text={post.body} />
 
         {c.closing && (
           <p>

@@ -1,0 +1,18 @@
+{
+  "name": "BigBakeBatter — Homemade Cakes",
+  "short_name": "BigBakeBatter",
+  "description": "100% eggless cakes, brownies and cupcakes, baked fresh and delivered.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#09090b",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "All cakes", "url": "/shop" },
+    { "name": "Track order", "url": "/track" }
+  ]
+}

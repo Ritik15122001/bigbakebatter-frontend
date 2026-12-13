@@ -291,13 +291,14 @@ strong, b { font-weight: 600; color: var(--c-ink); }
 .hero-slide { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; align-items: start; opacity: 0; visibility: hidden; transition: opacity 560ms var(--e-out), visibility 560ms; }
 .hero-slide.on { opacity: 1; visibility: visible; }
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
-.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.8) 40%, rgba(9, 9, 11, 0.3) 68%, rgba(9, 9, 11, 0.08) 100%); }
-@media (max-width: 719px) { .hero-bg::after { background: linear-gradient(180deg, rgba(9, 9, 11, 0.62) 0%, rgba(9, 9, 11, 0.88) 62%, rgba(9, 9, 11, 0.96) 100%); } }
+.hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 9, 11, 0.55) 0%, rgba(9, 9, 11, 0.3) 38%, rgba(9, 9, 11, 0) 62%); }
+@media (max-width: 719px) { .hero-bg::after { background: linear-gradient(180deg, rgba(9, 9, 11, 0.5) 0%, rgba(9, 9, 11, 0.42) 55%, rgba(9, 9, 11, 0.2) 100%); } }
+.hero-copy h1, .hero-copy p, .hero-copy .kicker { text-shadow: 0 1px 3px rgba(9, 9, 11, 0.7), 0 2px 18px rgba(9, 9, 11, 0.55); }
 .hero-copy { position: relative; z-index: 2; padding: clamp(26px, 3.4vw, 44px); padding-left: var(--hero-edge); padding-right: var(--hero-edge); padding-top: clamp(56px, 7vw, 110px); padding-bottom: 0; max-width: 640px; color: #fff; }
 @media (min-width: 1000px) { .hero-copy { max-width: 58%; padding-left: var(--hero-inset-lg); } }
 .hero-copy .kicker { color: var(--c-accent) !important; }
 .hero-copy h1 { color: #fff; margin: 12px 0 10px; font-size: clamp(2.1rem, 4.1vw, 3.15rem); letter-spacing: -0.025em; }
-.hero-copy p { color: rgba(255, 255, 255, 0.78); max-width: 62ch; font-size: clamp(1rem, 1.15vw, 1.15rem); }
+.hero-copy p { color: #fff; max-width: 62ch; font-size: clamp(1rem, 1.15vw, 1.15rem); }
 .hero-slide.on .hero-copy > * { animation: heroIn 620ms var(--e-out) both; }
 .hero-slide.on .hero-copy > *:nth-child(2) { animation-delay: 80ms; }
 .hero-slide.on .hero-copy > *:nth-child(3) { animation-delay: 160ms; }
@@ -1001,8 +1002,7 @@ strong, b { font-weight: 600; color: var(--c-ink); }
 .article h2 { margin: var(--s-8) 0 var(--s-4); font-size: 1.6rem; }
 .article h3 { margin: var(--s-6) 0 var(--s-3); font-size: 1.25rem; }
 .article p { margin-bottom: var(--s-4); font-size: 1.02rem; line-height: 1.78; color: var(--c-text); }
-.article ul { margin: 0 0 var(--s-4) var(--s-5); display: flex; flex-direction: column; gap: 8px; color: var(--c-text); }
-.article ul li { list-style: disc; }
+.article ul, .article ol { color: var(--c-text); }
 .article blockquote { border-left: 3px solid var(--c-accent); padding: 6px 0 6px var(--s-5); margin: var(--s-6) 0; font-family: var(--f-sans); font-weight: 700; font-size: 1.25rem; color: var(--c-ink); line-height: 1.5; }
 .article-hero { aspect-ratio: 21 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--c-bg-warm); margin-bottom: var(--s-7); }
 .article-head { text-align: center; max-width: 680px; margin: 0 auto var(--s-7); display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -1043,6 +1043,18 @@ strong, b { font-weight: 600; color: var(--c-ink); }
 .value { padding: var(--s-6); border: 1px solid var(--c-border); border-radius: var(--r-lg); background: var(--c-surface); }
 .value .vico { width: 44px; height: 44px; border-radius: var(--r-md); background: var(--c-accent-soft); color: var(--c-accent); display: grid; place-items: center; margin-bottom: var(--s-4); }
 .legal { max-width: 820px; }
+/* Lists in long-form copy (the CSS reset removes markers and indent by default). */
+.article ul, .legal ul { list-style: disc; }
+.article ol, .legal ol { list-style: decimal; }
+.article ul, .article ol, .legal ul, .legal ol { margin: 0 0 var(--s-4); padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.article li, .legal li { padding-left: 4px; line-height: 1.75; }
+.article li::marker, .legal li::marker { color: var(--c-accent); font-weight: 700; }
+.article strong, .legal strong { font-weight: 700; color: var(--c-ink); }
+.article h4, .legal h4 { margin: var(--s-5) 0 var(--s-2); font-size: 1.08rem; }
+.job-card { border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: var(--s-5); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.job-card h4 { margin: 0; }
+.auth-solo { max-width: 460px; margin-inline: auto; }
+.form-error { color: #b91c1c; }
 .legal h3 { margin: var(--s-7) 0 var(--s-3); }
 .legal p, .legal li { color: var(--c-text); font-size: var(--fs-base); line-height: 1.75; }
 .legal ul { margin-left: var(--s-5); display: flex; flex-direction: column; gap: 6px; }
