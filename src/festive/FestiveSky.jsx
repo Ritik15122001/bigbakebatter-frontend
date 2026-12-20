@@ -6,7 +6,8 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /**
  * Ambient festive layer on a single fixed, click-through canvas:
- *  - "diya lights": warm glowing embers drifting slowly upward and twinkling
+ *  - ambient particles by festival: glowing embers rising (Diwali), snow (Christmas),
+ *    or confetti (New Year, Republic Day) falling
  *  - occasional firework bursts high on the screen, with gravity and fade
  * Respects prefers-reduced-motion (renders nothing), pauses when the tab is
  * hidden, and scales particle count to the viewport so phones stay smooth.
@@ -38,11 +39,14 @@ export default function FestiveSky({ festival }) {
       lights = Array.from({ length: Math.min(count, 40) }, () => makeLight(true));
     };
 
+    const kind = preset.particles || 'embers';
+    const falling = kind !== 'embers';
     const makeLight = (anywhere) => ({
       x: rand(0, w),
-      y: anywhere ? rand(0, h) : h + rand(10, 60),
-      r: rand(1, 2.2),
-      vy: rand(0.12, 0.42),
+      y: anywhere ? rand(0, h) : falling ? -rand(10, 60) : h + rand(10, 60),
+      r: kind === 'snow' ? rand(1.4, 3.2) : rand(1, 2.2),
+      vy: kind === 'snow' ? rand(0.35, 0.9) : kind === 'confetti' ? rand(0.6, 1.5) : rand(0.12, 0.42),
+      tilt: rand(0, Math.PI * 2),
       sway: rand(0.4, 1.2),
       phase: rand(0, Math.PI * 2),
       color: pick(preset.lights),
@@ -66,9 +70,35 @@ export default function FestiveSky({ festival }) {
       ctx.globalCompositeOperation = 'source-over';
 
       for (const p of lights) {
-        p.y -= p.vy;
+        p.y += falling ? p.vy : -p.vy;
         p.phase += 0.02;
         const x = p.x + Math.sin(p.phase) * p.sway * 6;
+        if (kind === 'snow') {
+          // Soft white flake with a faint blue rim so it still shows on white sections.
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = 'rgba(96, 140, 200, 0.45)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.arc(x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (p.y > h + 20) Object.assign(p, makeLight(false));
+          continue;
+        }
+        if (kind === 'confetti') {
+          p.tilt += 0.06;
+          ctx.save();
+          ctx.translate(x, p.y);
+          ctx.rotate(p.tilt);
+          ctx.scale(1, Math.abs(Math.sin(p.tilt * 1.3)) * 0.9 + 0.1); // tumbling
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r * 1.6, -p.r * 0.8, p.r * 3.2, p.r * 1.6);
+          ctx.restore();
+          if (p.y > h + 20) Object.assign(p, makeLight(false));
+          continue;
+        }
         const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(p.phase * 1.7));
         // Small bright spark with a tight warm halo — reads as a flame-lit ember
         // on both the dark hero and white sections (a wide soft glow looks like dust on white).
@@ -84,7 +114,7 @@ export default function FestiveSky({ festival }) {
         if (p.y < -20) Object.assign(p, makeLight(false));
       }
 
-      if (effects.fireworks && t > nextBurst) {
+      if (effects.fireworks && preset.fireworks.length && t > nextBurst) {
         burst();
         nextBurst = t + rand(...level.burstEvery);
       }

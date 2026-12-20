@@ -821,7 +821,16 @@ export const SITE_DEFAULTS = {
       }
     ],
     "cancelledLabel": "Order cancelled",
-    "detailsTitle": "Delivery details"
+    "detailsTitle": "Delivery details",
+    "courierTitle": "Courier tracking",
+    "courierLabel": "Courier",
+    "awbLabel": "Tracking number",
+    "etdLabel": "Expected delivery",
+    "courierButton": "Track on courier site",
+    "scansEmpty": "The courier has not scanned your parcel yet — updates appear here as soon as it moves.",
+    "scansShowAll": "Show all updates",
+    "scansShowLess": "Show fewer",
+    "updatedLabel": "Last updated"
   },
   "legal.privacy": {
     "title": "Privacy policy",

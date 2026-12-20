@@ -95,6 +95,18 @@ export default function OrdersTab({ orders, loaded }) {
                 <span className="small" style={{ color: 'var(--c-ink)', fontWeight: 500 }}>
                   {o.items.map((it) => `${it.name} × ${it.qty}`).join(', ')}
                 </span>
+                {o.fulfillment?.method === 'Shiprocket' && o.fulfillment.awbCode && (
+                  <span className="small oc-courier">
+                    <span className="muted">
+                      {[o.fulfillment.courierName, o.fulfillment.currentStatus, o.fulfillment.etd && `Expected ${o.fulfillment.etd}`].filter(Boolean).join(' · ')}
+                    </span>
+                    {o.fulfillment.trackingUrl && (
+                      <a className="link-btn" href={o.fulfillment.trackingUrl} target="_blank" rel="noopener noreferrer">
+                        Track ↗
+                      </a>
+                    )}
+                  </span>
+                )}
                 <span className={`oc-steps ${o.status === 'Cancelled' ? 'cancelled' : ''}`} aria-hidden="true">
                   {FLOW.map((s, i) => (
                     <i key={s} className={i <= stepIdx ? 'on' : ''} />

@@ -8,9 +8,13 @@ function endOfDay(d) {
   return x;
 }
 
+const COPY_FIELDS = ['greeting', 'headline', 'sub', 'cta'];
+
 /**
  * The active festival config, or null. Active only when the admin enabled it,
  * the preset is known, and now is within the optional start/end dates.
+ * Banner text that is blank — or is still another festival's default wording
+ * (e.g. the preset was switched without rewriting it) — shows this festival's own.
  */
 export function useFestival() {
   const festival = useContentStore((s) => s.settings?.festival);
@@ -20,5 +24,16 @@ export function useFestival() {
   const now = new Date();
   if (festival.startsAt && now < new Date(festival.startsAt)) return null;
   if (festival.endsAt && now > endOfDay(festival.endsAt)) return null;
-  return { ...festival, effects: { banner: true, garland: true, lights: true, fireworks: true, palette: true, ...festival.effects }, preset };
+
+  const others = Object.values(FESTIVAL_PRESETS).filter((p) => p.key !== preset.key);
+  const text = Object.fromEntries(
+    COPY_FIELDS.map((k) => {
+      const v = festival[k];
+      return [k, !v || others.some((p) => p.copy[k] === v) ? preset.copy[k] : v];
+    })
+  );
+
+  const effects = { banner: true, garland: true, lights: true, fireworks: true, palette: true, ...festival.effects };
+  for (const k of Object.keys(effects)) if (!preset.supports[k]) effects[k] = false;
+  return { ...festival, ...text, effects, preset };
 }

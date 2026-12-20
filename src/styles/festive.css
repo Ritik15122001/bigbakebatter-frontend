@@ -144,3 +144,123 @@
 @media (max-width: 719px) {
   .festive-garland { transform: scaleY(0.72); transform-origin: top; }
 }
+
+/* ==========================================================================
+   Christmas, New Year and Republic Day
+   ========================================================================== */
+
+/* ---------- Christmas palette (red and pine green) ---------- */
+[data-festival='christmas'][data-festival-palette] { --c-accent: #c62828; --c-accent-soft: #fdecea; --c-accent-ink: #8e1b1b; --festive-gold: #d4a017; }
+[data-festival='christmas'][data-festival-palette] .btn-primary:hover { --btn-bg: #a31f1f; }
+[data-festival='christmas'][data-festival-palette] .announce { background: linear-gradient(90deg, #0b2e1a, #14532d 50%, #0b2e1a); color: #e8f5e9; box-shadow: inset 0 -1px 0 rgba(212, 160, 23, 0.5); }
+[data-festival='christmas'][data-festival-palette] .announce-side,
+[data-festival='christmas'][data-festival-palette] .announce-side a { color: #fecaca; }
+[data-festival='christmas'][data-festival-palette] .site-footer { background: linear-gradient(180deg, #0b2416, #06140c); box-shadow: inset 0 3px 0 #c62828; }
+[data-festival='christmas'][data-festival-palette] .hero-promo { background: linear-gradient(135deg, #c62828, #166534); color: #fff; }
+
+/* ---------- New Year palette (midnight and gold) ---------- */
+[data-festival='newyear'][data-festival-palette] { --c-accent: #b45309; --c-accent-soft: #fef3c7; --c-accent-ink: #78350f; --festive-gold: #f4b740; }
+[data-festival='newyear'][data-festival-palette] .btn-primary:hover { --btn-bg: #92400e; }
+[data-festival='newyear'][data-festival-palette] .announce { background: linear-gradient(90deg, #0b1026, #1e1b4b 50%, #0b1026); color: #fde68a; box-shadow: inset 0 -1px 0 rgba(244, 183, 64, 0.5); }
+[data-festival='newyear'][data-festival-palette] .announce-side,
+[data-festival='newyear'][data-festival-palette] .announce-side a { color: #fcd34d; }
+[data-festival='newyear'][data-festival-palette] .site-footer { background: linear-gradient(180deg, #0f0f23, #07070f); box-shadow: inset 0 3px 0 var(--festive-gold); }
+[data-festival='newyear'][data-festival-palette] .hero-promo { background: linear-gradient(135deg, #f4b740, #b45309); color: #fff; }
+
+/* ---------- Republic Day palette (saffron, white, green, navy) ---------- */
+[data-festival='republic'][data-festival-palette] { --c-accent: #138808; --c-accent-soft: #e6f4e3; --c-accent-ink: #0b5a05; --festive-gold: #ff9933; }
+[data-festival='republic'][data-festival-palette] .btn-primary:hover { --btn-bg: #0e6b06; }
+[data-festival='republic'][data-festival-palette] .announce {
+  background: linear-gradient(90deg, #ff9933 0 33.34%, #fff 33.34% 66.67%, #138808 66.67%) bottom / 100% 3px no-repeat, linear-gradient(#0b1f4b, #0b1f4b);
+  color: #fff;
+}
+[data-festival='republic'][data-festival-palette] .announce-side,
+[data-festival='republic'][data-festival-palette] .announce-side a { color: #ffd9a8; }
+[data-festival='republic'][data-festival-palette] .site-footer {
+  background: linear-gradient(90deg, #ff9933 0 33.34%, #fff 33.34% 66.67%, #138808 66.67%) top / 100% 4px no-repeat, linear-gradient(180deg, #0b1f4b, #060f26);
+}
+[data-festival='republic'][data-festival-palette] .hero-promo { background: linear-gradient(135deg, #ff9933, #138808); color: #fff; }
+
+/* ---------- Garlands ---------- */
+.g-item { position: absolute; margin-left: -5px; margin-top: -5px; width: 10px; height: 10px; }
+/* holly: red, gold and pine baubles */
+.g-holly { border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); animation: marigoldSway 3.6s ease-in-out infinite alternate; }
+.g-holly.t0 { background: radial-gradient(circle at 35% 30%, #ff9a9a, #c62828 60%, #7f1010); }
+.g-holly.t1 { background: radial-gradient(circle at 35% 30%, #fff1b0, #d4a017 65%, #8a6a00); }
+.g-holly.t2 { background: radial-gradient(circle at 35% 30%, #86d99a, #166534 65%, #0b3d1e); }
+/* stars: gold and silver, twinkling */
+.g-stars { width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%); animation: starTwinkle 2.4s ease-in-out infinite alternate; }
+.g-stars.t0 { background: #f4b740; }
+.g-stars.t1 { background: #e5e7eb; }
+.g-stars.t2 { background: #fb7185; }
+/* bunting: saffron, white, green pennants hanging from the rope */
+.g-bunting { width: 12px; height: 15px; margin-top: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: flagWave 2.6s ease-in-out infinite alternate; }
+.g-bunting.t0 { background: #ff9933; }
+.g-bunting.t1 { background: radial-gradient(circle at 50% 35%, #1e3a8a 0 1.5px, transparent 2px), #f3f4f6; }
+.g-bunting.t2 { background: #138808; }
+@keyframes starTwinkle { from { transform: scale(0.8) rotate(-8deg); opacity: 0.75; } to { transform: scale(1.1) rotate(8deg); opacity: 1; } }
+@keyframes flagWave { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@media (max-width: 719px) { .g-item:nth-of-type(even) { display: none; } }
+
+/* ---------- Banner decorations and art ---------- */
+.bauble { width: clamp(26px, 3.4vw, 38px); height: auto; transform-origin: 50% 0; animation: bellSwing2 2.8s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); }
+.sparkle { width: clamp(20px, 2.6vw, 30px); height: auto; animation: starTwinkle 2s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); filter: drop-shadow(0 0 8px rgba(244, 183, 64, 0.6)); }
+.flag { width: clamp(28px, 3.4vw, 38px); height: auto; overflow: visible; }
+.flag-cloth { transform-origin: 6px 4px; animation: flagWave 2.2s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); }
+.chakra { animation: rangoliSpin 40s linear infinite; }
+@keyframes bellSwing2 { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.festive-art-svg { width: min(74%, 250px); height: auto; margin: 18px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35)); }
+.tree-ball { animation: starTwinkle 2.2s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); transform-box: fill-box; transform-origin: center; }
+.tree-star { animation: starTwinkle 1.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9)); }
+@media (max-width: 859px) { .festive-art-svg { width: 150px; margin: 0; } }
+
+.festive-banner.theme-christmas {
+  color: #e8f5e9;
+  background:
+    radial-gradient(circle at 15% 120%, rgba(198, 40, 40, 0.4), transparent 55%),
+    radial-gradient(circle at 90% -20%, rgba(212, 160, 23, 0.25), transparent 50%),
+    radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.6px) 0 0 / 24px 24px,
+    linear-gradient(135deg, #0b2e1a, #14532d 55%, #0b2e1a);
+  box-shadow: 0 24px 60px -34px rgba(11, 46, 26, 0.8), inset 0 0 0 1px rgba(212, 160, 23, 0.35);
+}
+.festive-banner.theme-christmas .festive-greeting { color: #fecaca; text-shadow: 0 0 18px rgba(255, 255, 255, 0.35); }
+.festive-banner.theme-christmas h2 { color: #fff; }
+.festive-banner.theme-christmas p { color: #d1e7d6; }
+.festive-banner.theme-christmas .festive-cta { box-shadow: 0 10px 28px -12px rgba(198, 40, 40, 0.9); }
+
+.festive-banner.theme-newyear {
+  color: #e5e7eb;
+  background:
+    radial-gradient(circle at 18% 120%, rgba(167, 139, 250, 0.35), transparent 55%),
+    radial-gradient(circle at 85% -20%, rgba(244, 183, 64, 0.28), transparent 50%),
+    radial-gradient(rgba(244, 183, 64, 0.16) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #0b1026, #1e1b4b 55%, #0b1026);
+  box-shadow: 0 24px 60px -34px rgba(11, 16, 38, 0.85), inset 0 0 0 1px rgba(244, 183, 64, 0.3);
+}
+.festive-banner.theme-newyear .festive-greeting { color: #fcd34d; text-shadow: 0 0 18px rgba(244, 183, 64, 0.5); }
+.festive-banner.theme-newyear h2 { color: #fff; }
+.festive-banner.theme-newyear p { color: #cbd0e6; }
+.festive-banner.theme-newyear .festive-cta { box-shadow: 0 10px 28px -12px rgba(180, 83, 9, 0.9); }
+
+.festive-banner.theme-republic {
+  color: #e6ecff;
+  background:
+    linear-gradient(90deg, #ff9933 0 33.34%, #fff 33.34% 66.67%, #138808 66.67%) top / 100% 6px no-repeat,
+    radial-gradient(circle at 85% -20%, rgba(255, 153, 51, 0.22), transparent 50%),
+    radial-gradient(rgba(255, 255, 255, 0.1) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #0b1f4b, #14307a 55%, #0b1f4b);
+  box-shadow: 0 24px 60px -34px rgba(11, 31, 75, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.festive-banner.theme-republic .festive-greeting { color: #ffb066; text-shadow: 0 0 18px rgba(255, 153, 51, 0.45); }
+.festive-banner.theme-republic h2 { color: #fff; }
+.festive-banner.theme-republic p { color: #cdd8f5; }
+.festive-banner.theme-republic .festive-cta { box-shadow: 0 10px 28px -12px rgba(19, 136, 8, 0.9); }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-item, .bauble, .sparkle, .flag-cloth, .chakra, .tree-ball, .tree-star { animation: none; }
+}
+
+/* The hero's small script line sits on a photo, so it needs a light tone in every theme. */
+[data-festival='christmas'][data-festival-palette] .hero-copy .kicker { color: #ffb4b4 !important; }
+[data-festival='newyear'][data-festival-palette] .hero-copy .kicker { color: #fcd34d !important; }
+[data-festival='republic'][data-festival-palette] .hero-copy .kicker { color: #ffb066 !important; }

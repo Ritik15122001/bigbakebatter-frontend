@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/common/Breadcrumbs';
 import EmptyState from '../../components/common/EmptyState';
 import Icon from '../../components/common/Icon';
+import CourierTracking from '../../components/track/CourierTracking';
 import { money } from '../../utils/format';
 import { useOrderStore } from '../../store/orderStore';
 import { useUserStore } from '../../store/userStore';
@@ -136,6 +137,8 @@ export default function TrackOrder() {
                 </div>
               )}
             </div>
+
+            <CourierTracking fulfillment={order.fulfillment} copy={copy} />
           </div>
 
           <aside className="card pad-6">
